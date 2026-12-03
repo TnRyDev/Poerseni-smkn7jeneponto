@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1736" />
+  <title>PORSENI 2026 — SMKN 7 Jeneponto</title>
+  <style>
+    :root {
+      --bg: #f1f4f9;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --navy: #0b1736;
+      --maroon: #8b1e3f;
+      --cream: #fdf6e3;
+      --pink: #e11d74;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px 12px calc(136px + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* ===== Navigasi App ===== */
+    .app-nav {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(56px + env(safe-area-inset-bottom));
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      padding: 5px 0;
+      cursor: pointer;
+      border-radius: 12px;
+      font-family: inherit;
+    }
+    .nav-btn .ico { font-size: 21px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active .ico { transform: translateY(-1px) scale(1.08); }
+
+    @media (min-width: 900px) {
+      body { padding: 18px 16px 40px; }
+      .app-nav {
+        position: sticky;
+        top: 12px;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        max-width: 640px;
+        margin: 0 auto 18px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px;
+        box-shadow: var(--shadow);
+      }
+      .nav-btn { flex-direction: row; justify-content: center; gap: 6px; font-size: 13px; padding: 9px 0; border-radius: 999px; }
+      .nav-btn .ico { font-size: 16px; }
+      .nav-btn.active { background: var(--primary); color: #ffffff; }
+      .nav-btn.active .ico { transform: none; }
+    }
+
+    /* ===== Umum ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .page-title { font-size: 20px; font-weight: 800; margin: 4px 2px 2px; }
+    .page-sub { font-size: 13px; color: var(--muted); margin: 0 2px 12px; }
+    .card h2 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+    #bagan-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      overflow: visible;
+    }
+    #bagan-chips .chip { text-align: center; padding: 8px 6px; }
+    @media (min-width: 600px) {
+      #bagan-chips { display: flex; flex-wrap: wrap; }
+      #bagan-chips .chip { padding: 7px 14px; }
+    }
+    .nilai-details { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .nilai-details summary { font-size: 12px; font-weight: 700; color: var(--primary); cursor: pointer; list-style: none; }
+    .nilai-details summary::-webkit-details-marker { display: none; }
+    .nilai-grid { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .nilai-row { display: grid; grid-template-columns: 56px 1fr 64px; gap: 6px; align-items: center; font-size: 12.5px; }
+    .nilai-cls { font-weight: 800; color: var(--text); }
+    .nilai-row input { padding: 5px 7px; font-size: 12px; }
+    .nilai-row input.nscore { text-align: center; font-weight: 700; }
+    .lock-hint { font-size: 12px; color: var(--primary); background: var(--primary-soft); padding: 7px 10px; border-radius: 8px; margin-bottom: 12px; font-weight: 600; }
+
+    .status { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .st-belum { background: #f1f5f9; color: #475569; }
+    .st-live { background: #dcfce7; color: #166534; }
+    .st-selesai { background: #dbeafe; color: #1e40af; }
+    .st-tunda { background: #fee2e2; color: #991b1b; }
+
+    .admin-strip {
+      background: #0f172a;
+      color: #fbbf24;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .admin-strip button { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+
+    /* ===== Beranda (gaya Match Schedule) ===== */
+    .home-board {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(225, 29, 116, 0.18), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(29, 78, 216, 0.25), transparent 50%),
+        var(--navy);
+      border-radius: 20px;
+      padding: 22px 12px 18px;
+      color: var(--cream);
+      box-shadow: 0 10px 30px rgba(11, 23, 54, 0.35);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .board-kicker { text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+    .board-title {
+      text-align: center;
+      font-size: clamp(28px, 8vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .board-line { width: 110px; height: 3px; background: var(--pink); margin: 10px auto 14px; border-radius: 3px; }
+
+    .board-chips { justify-content: center; }
+    .board-chips .chip { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: #cbd5e1; }
+    .board-chips .chip.active { background: var(--cream); color: var(--maroon); border-color: var(--cream); }
+    .board-chips .chip .today-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); margin-left: 5px; vertical-align: middle; }
+
+    .announce {
+      background: rgba(253, 246, 227, 0.1);
+      border: 1px solid rgba(253, 246, 227, 0.25);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      margin: 0 4px 10px;
+      color: var(--cream);
+    }
+
+    .vs-item { margin-top: 14px; }
+    .vs-sport {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f9a8d4;
+    }
+    .vs-meta {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      margin: 2px 0 6px;
+    }
+    .vs-row {
+      display: grid;
+      grid-template-columns: 1fr 66px 1fr;
+      align-items: center;
+    }
+    .vs-team {
+      background: linear-gradient(180deg, #9b2448, var(--maroon));
+      color: #ffffff;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 15px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      padding: 8px 14px;
+      line-height: 1.15;
+    }
+    .vs-team.left { border-radius: 30px 4px 4px 30px; justify-content: flex-start; padding-left: 20px; }
+    .vs-team.right { border-radius: 4px 30px 30px 4px; justify-content: flex-end; text-align: right; padding-right: 20px; }
+    .vs-team.tbd { font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; color: #fbcfe8; font-style: italic; }
+    .vs-team.win { background: linear-gradient(180deg, #b8860b, #92400e); }
+    .vs-team.lose { opacity: 0.5; }
+    .vs-mid {
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M8 0 H92 Q100 0 98 10 L88 90 Q86 100 76 100 H24 Q14 100 12 90 L2 10 Q0 0 8 0 Z' fill='%23fdf6e3'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+      color: var(--maroon);
+      font-weight: 900;
+      font-size: 19px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 -6px;
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+    }
+    .vs-mid.score { font-size: 15px; }
+    .vs-done { text-align: center; font-size: 11px; font-weight: 700; color: #fcd34d; letter-spacing: 0.08em; margin-top: 4px; text-transform: uppercase; }
+
+    .board-empty { text-align: center; color: #cbd5e1; font-size: 13.5px; padding: 18px 8px 6px; }
+
+    .board-sub {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 24px 0 8px;
+    }
+    .ev-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 0 4px 8px;
+    }
+    .ev-time { font-weight: 800; font-size: 13px; color: var(--cream); min-width: 92px; }
+    .ev-body { flex: 1; min-width: 0; }
+    .ev-name { font-weight: 800; font-size: 14px; color: #ffffff; }
+    .ev-detail { font-size: 12px; color: #cbd5e1; }
+
+    @media (max-width: 480px) {
+      .vs-row { grid-template-columns: 1fr 54px 1fr; }
+      .vs-team { font-size: 12.5px; min-height: 46px; padding: 6px 10px; }
+      .vs-team.left { padding-left: 14px; }
+      .vs-team.right { padding-right: 14px; }
+      .vs-team.tbd { font-size: 10.5px; }
+      .vs-mid { height: 62px; font-size: 16px; }
+      .vs-mid.score { font-size: 13px; }
+      .vs-meta { font-size: 11px; letter-spacing: 0.1em; }
+      .ev-time { min-width: 78px; font-size: 12px; }
+    }
+
+    /* ===== Jadwal ===== */
+    .day-group { margin-bottom: 14px; }
+    .day-head {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+    }
+    .sch { padding: 9px 2px; border-bottom: 1px solid var(--border); }
+    .sch:last-child { border-bottom: none; }
+    .sch-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .sch-time { font-weight: 800; font-size: 12px; color: var(--primary); white-space: nowrap; }
+    .sch-top .status { font-size: 10.5px; padding: 2px 7px; }
+    .sch-name { font-weight: 700; font-size: 14px; line-height: 1.3; }
+    .sch-vs { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .sch-detail { font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.3; }
+
+    .sch-edit {
+      display: grid;
+      grid-template-columns: 130px 120px 1fr 1fr 140px 40px;
+      gap: 6px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .sch-edit { grid-template-columns: 1fr 1fr; }
+      .sch-edit .span2 { grid-column: span 2; }
+    }
+
+    /* ===== Bagan ===== */
+    .sport-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .sport-title { font-size: 17px; font-weight: 800; }
+    .sport-rule { font-size: 12.5px; color: var(--muted); }
+    .draw-done { font-size: 12px; font-weight: 700; color: #166534; background: #dcfce7; padding: 6px 10px; border-radius: 8px; }
+
+    .bracket { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 820px) { .bracket { grid-template-columns: 1fr; } }
+    .round-name { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+
+    .mbox { border: 1px solid var(--border); border-radius: 10px; background: var(--soft); overflow: hidden; margin-bottom: 10px; }
+    .mbox.final { border-color: #eab308; background: #fffbeb; }
+    .mhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 5px 9px;
+      background: rgba(15, 23, 42, 0.04);
+      border-bottom: 1px solid var(--border);
+    }
+    .mhead .mt { display: flex; gap: 4px; align-items: center; }
+    .mhead select, .mhead input { width: auto; padding: 2px 4px; font-size: 11px; border-radius: 6px; }
+    .mhead input { width: 54px; }
+
+    .trow { display: flex; align-items: stretch; border-top: 1px dashed var(--border); min-height: 38px; }
+    .mhead + .trow { border-top: none; }
+    .tname {
+      flex: 1;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .tname.click { cursor: pointer; }
+    .tname.click:hover { background: var(--primary-soft); }
+    .trow.tbd .tname { color: #94a3b8; font-weight: 500; font-style: italic; font-size: 12.5px; }
+    .trow.win { background: #dcfce7; }
+    .trow.win .tname { color: #166534; }
+    .trow.win .tname::after { content: " ✓"; }
+    .trow.lose .tname { color: #94a3b8; }
+    .trow.bye .tname { color: var(--muted); font-size: 13px; }
+    .trow select { margin: 5px 8px; }
+    input.score {
+      width: 46px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 0;
+      background: #ffffff;
+    }
+    .score-v { min-width: 38px; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--border); font-weight: 800; font-size: 13px; }
+
+    .podium { margin-top: 6px; padding: 10px 12px; border-radius: 10px; background: #fef9c3; border: 1px solid #fde047; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+
+    /* ===== Juara ===== */
+    .juara-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .jcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
+    .jcard h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 8px; color: var(--primary); }
+    .jline { display: flex; align-items: center; gap: 8px; font-size: 13.5px; padding: 5px 0; }
+    .jline .medal { font-size: 18px; width: 22px; text-align: center; }
+    .jline em { color: #94a3b8; font-size: 12.5px; }
+    .section-label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 14px 2px 8px; }
+
+    /* ===== Lainnya ===== */
+    .rombel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+    .rombel-box { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+    .rombel-name { font-weight: 800; color: var(--primary); }
+    .rombel-meta { font-size: 12px; color: var(--muted); }
+    .rule-list { font-size: 13px; color: var(--muted); padding-left: 18px; margin-top: 8px; }
+    .rule-list li { margin-bottom: 4px; }
+    .form-row { margin-top: 12px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .form-inline { display: flex; gap: 8px; }
+    .log-list {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--soft);
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+    .log-item { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .log-item:last-child { border-bottom: none; }
+    .log-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .log-actor { font-weight: 800; color: var(--primary); }
+    .log-actor.super { color: #b45309; }
+
+    /* ===== Modal ===== */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal { background: #fff; border-radius: 16px; max-width: 380px; width: 100%; padding: 20px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25); }
+    .modal h3 { font-size: 17px; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .error-msg { color: var(--danger); font-size: 12.5px; margin-top: 6px; font-weight: 600; }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app-nav, .admin-strip, .no-print, .chips { display: none !important; }
+      .card, .jcard { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Navigasi (bawah di HP, atas di laptop) -->
+    <nav class="app-nav no-print" id="app-nav">
+      <button class="nav-btn active" data-page="home" onclick="setPage('home')"><span class="ico">🏠</span><span>Beranda</span></button>
+      <button class="nav-btn" data-page="jadwal" onclick="setPage('jadwal')"><span class="ico">📅</span><span>Jadwal</span></button>
+      <button class="nav-btn" data-page="bagan" onclick="setPage('bagan')"><span class="ico">🏆</span><span>Bagan</span></button>
+      <button class="nav-btn" data-page="juara" onclick="setPage('juara')"><span class="ico">🥇</span><span>Juara</span></button>
+      <button class="nav-btn" data-page="lainnya" onclick="setPage('lainnya')"><span class="ico">☰</span><span>Lainnya</span></button>
+    </nav>
+
+    <div id="admin-strip" class="admin-strip hidden no-print">
+      <span id="admin-strip-label">🛠️ MODE PANITIA</span>
+      <button class="btn btn-sm" onclick="exitPanitia()">Keluar</button>
+    </div>
+
+    <!-- BERANDA -->
+    <section id="page-home" class="page active">
+      <div class="home-board">
+        <div class="board-kicker">PORSENI SMKN 7 Jeneponto 2026</div>
+        <div class="board-title">Jadwal<br />Pertandingan</div>
+        <div class="board-line"></div>
+        <div id="home-chips" class="chips board-chips"></div>
+        <div id="home-announce" class="announce hidden"></div>
+        <div id="home-matches"></div>
+        <div id="home-events"></div>
+      </div>
+    </section>
+
+    <!-- JADWAL -->
+    <section id="page-jadwal" class="page">
+      <div class="page-title">Jadwal Acara</div>
+      <div class="page-sub" id="jadwal-sub">Senin–Jumat, 7–11 Desember 2026</div>
+      <div id="jadwal-chips" class="chips"></div>
+      <div class="card" id="jadwal-list"></div>
+      <div id="jadwal-add" class="hidden no-print" style="margin-bottom:14px;">
+        <button class="btn btn-outline btn-sm" onclick="addEvent()">➕ Tambah Kegiatan</button>
+      </div>
+    </section>
+
+    <!-- BAGAN -->
+    <section id="page-bagan" class="page">
+      <div class="page-title">Bagan Pertandingan</div>
+      <div class="page-sub" id="bagan-sub">Cabang olahraga Kelas X &amp; XI</div>
+      <div id="bagan-chips" class="chips"></div>
+      <div id="bagan-content"></div>
+    </section>
+
+    <!-- JUARA -->
+    <section id="page-juara" class="page">
+      <div class="page-title">Papan Juara</div>
+      <div class="page-sub" id="juara-sub">Hasil resmi PORSENI 2026</div>
+      <div class="section-label">Cabang Olahraga</div>
+      <div id="juara-sport" class="juara-grid"></div>
+      <div class="section-label">Lomba Seni, Keagamaan &amp; Hiburan</div>
+      <div id="juara-other" class="juara-grid"></div>
+    </section>
+
+    <!-- LAINNYA -->
+    <section id="page-lainnya" class="page">
+      <div class="page-title">Lainnya</div>
+      <div class="page-sub">Info peserta, pengaturan, dan akses panitia</div>
+
+      <div class="card no-print" id="panitia-login-card">
+        <h2>🔐 Akses Panitia</h2>
+        <p class="muted">Khusus panitia untuk mengatur jadwal, undian, skor, dan juara.</p>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn btn-amber" onclick="openPin()">Masuk Mode Panitia</button>
+        </div>
+      </div>
+
+      <div class="card no-print hidden" id="panitia-tools">
+        <h2 id="panitia-tools-title">⚙️ Pengaturan Panitia</h2>
+        <p class="muted">Perubahan tersimpan otomatis di perangkat ini.</p>
+
+        <div class="form-row">
+          <label>Pengumuman di Beranda</label>
+          <div class="form-inline">
+            <input type="text" id="input-announce" placeholder="Contoh: Lomba Adzan mulai pukul 12.30 di Mushola" />
+            <button class="btn btn-primary btn-sm" onclick="saveAnnouncement()">Simpan</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Ubah PIN Panitia</label>
+          <div class="form-inline">
+            <input type="password" id="input-new-pin" placeholder="PIN baru (min. 4 karakter)" />
+            <button class="btn btn-outline btn-sm" onclick="changePin()">Ubah</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Bagikan &amp; Cadangan Data</label>
+          <div class="btn-row">
+            <button class="btn btn-amber btn-sm" onclick="copyShareLink()">🔗 Salin Link Peserta</button>
+            <button class="btn btn-outline btn-sm" onclick="exportJSON()">💾 Ekspor</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file').click()">📂 Impor</button>
+            <input id="import-file" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)" />
+            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Cetak</button>
+          </div>
+        </div>
+
+        <div id="super-admin-section" class="hidden">
+          <div class="form-row">
+            <label>Ubah PIN Super Admin</label>
+            <div class="form-inline">
+              <input type="password" id="input-new-super-pin" placeholder="PIN Super Admin baru (min. 4 karakter)" />
+              <button class="btn btn-outline btn-sm" onclick="changeSuperPin()">Ubah</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <label style="margin-bottom:0;">📋 Log Aktivitas Perubahan</label>
+              <button class="btn btn-outline btn-sm" onclick="clearLogs()">Hapus Log</button>
+            </div>
+            <div id="log-list" class="log-list"></div>
+          </div>
+
+          <div class="form-row">
+            <label>Khusus Super Admin — Reset Data</label>
+            <button class="btn btn-danger btn-sm" onclick="factoryReset()">Reset Semua Data ke Awal</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <button class="btn btn-outline btn-sm" onclick="exitPanitia()">Keluar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>👥 Peserta (Kelas X &amp; XI)</h2>
+        <p class="muted">Kelas XII tidak ikut • 119 siswa dari 6 rombel</p>
+        <div class="rombel-grid">
+          <div class="rombel-box"><div class="rombel-name">X DKV</div><div class="rombel-meta">L 3 • P 10 • 13 siswa</div></div>
+          <div class="rombel-box"><div class="rombel-name">X TKJ</div><div class="rombel-meta">L 11 • P 20 • 31 siswa</div></div>
+          <div class="rombel-box"><div class="rombel-name">X TSM</div><div class="rombel-meta">L 22 • P 0 • 22 siswa</div></div>
+          <div class="rombel-box"><div class="rombel-name">XI DKV</div><div class="rombel-meta">L 2 • P 9 • 11 siswa</div></div>
+          <div class="rombel-box"><div class="rombel-name">XI TKJ</div><div class="rombel-meta">L 5 • P 19 • 24 siswa</div></div>
+          <div class="rombel-box"><div class="rombel-name">XI TSM</div><div class="rombel-meta">L 18 • P 0 • 18 siswa</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Ketentuan Singkat</h2>
+        <ul class="rule-list">
+          <li><strong>Bola Voli:</strong> tim campuran putra–putri, satu tim per kelas.</li>
+          <li><strong>Bola Mini:</strong> per angkatan — Kelas X melawan Kelas XI (sore hari).</li>
+          <li><strong>Sepak Takraw &amp; Tenis Meja:</strong> perwakilan per kelas, sistem gugur.</li>
+          <li>Seluruh tim hadir 10 menit sebelum jadwal tanding.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal PIN -->
+  <div id="pin-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>🔐 Masuk Mode Panitia</h3>
+      <p>Masukkan nama dan PIN Anda.</p>
+      <input type="text" id="pin-name" placeholder="Nama Anda (wajib untuk Panitia)" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') document.getElementById('pin-input').focus()" />
+      <input type="password" id="pin-input" placeholder="PIN" onkeydown="if(event.key==='Enter') submitPin()" />
+      <div id="pin-name-error" class="error-msg hidden">Nama wajib diisi untuk masuk sebagai Panitia.</div>
+      <div id="pin-error" class="error-msg hidden">PIN salah.</div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closePin()">Batal</button>
+        <button class="btn btn-primary" onclick="submitPin()">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= DATA DASAR ================= */
+    const DAYS = [
+      { day: "senin", label: "Senin", chip: "Sen 7", date: "07.12.2026", iso: "2026-12-07" },
+      { day: "selasa", label: "Selasa", chip: "Sel 8", date: "08.12.2026", iso: "2026-12-08" },
+      { day: "rabu", label: "Rabu", chip: "Rab 9", date: "09.12.2026", iso: "2026-12-09" },
+      { day: "kamis", label: "Kamis", chip: "Kam 10", date: "10.12.2026", iso: "2026-12-10" },
+      { day: "jumat", label: "Jumat", chip: "Jum 11", date: "11.12.2026", iso: "2026-12-11" }
+    ];
+    const dayInfo = d => DAYS.find(x => x.day === d) || DAYS[0];
+
+    const SIX = ["X DKV", "X TKJ", "X TSM", "XI DKV", "XI TKJ", "XI TSM"];
+    const FIVE = ["DKV (X+XI)", "X TKJ", "X TSM", "XI TKJ", "XI TSM"];
+    const KO_KEYS = ["m1", "m2", "m3", "m4", "m5", "m6"];
+    const MATCH_LABEL = {
+      m1: "Penyisihan 1", m2: "Penyisihan 2",
+      m3: "Semifinal 1", m4: "Semifinal 2",
+      m5: "Perebutan Juara 3", m6: "Final"
+    };
+
+    const SPORTS = [
+      {
+        id: "takraw", title: "Sepak Takraw", venue: "Lapangan Takraw",
+        rule: "Regu per kelas • Sistem gugur", type: "ko", allow5: true,
+        slots6: ["X TKJ", "XI TSM", "X DKV", "X TSM", "XI DKV", "XI TKJ"],
+        slots5: ["X TKJ", "XI TSM", "DKV (X+XI)", "X TSM", "XI TKJ"],
+        times: { m1: ["senin", "10.00"], m2: ["senin", "10.45"], m3: ["selasa", "07.45"], m4: ["selasa", "08.30"], m5: ["rabu", "07.45"], m6: ["rabu", "08.30"] }
+      },
+      {
+        id: "tenis", title: "Tenis Meja", venue: "Area Tenis Meja",
+        rule: "Perwakilan per kelas • Sistem gugur", type: "ko", allow5: false,
+        slots6: ["X TSM", "XI DKV", "X TKJ", "X DKV", "XI TKJ", "XI TSM"],
+        times: { m1: ["senin", "10.00"], m2: ["senin", "10.45"], m3: ["selasa", "07.45"], m4: ["selasa", "08.30"], m5: ["rabu", "07.45"], m6: ["rabu", "08.30"] }
+      },
+      {
+        id: "voli", title: "Bola Voli", venue: "Lapangan Voli",
+        rule: "Tim campuran putra–putri per kelas • Sistem gugur", type: "ko", allow5: false,
+        slots6: ["X DKV", "XI TKJ", "X TSM", "XI DKV", "X TKJ", "XI TSM"],
+        times: { m1: ["selasa", "09.15"], m2: ["selasa", "10.00"], m3: ["rabu", "09.15"], m4: ["rabu", "10.00"], m5: ["kamis", "07.45"], m6: ["kamis", "08.30"] }
+      },
+      {
+        id: "bolamini", title: "Bola Mini", venue: "Lapangan Bola",
+        rule: "Per angkatan: Kelas X vs Kelas XI • Sore hari", type: "final",
+        teams: ["Kelas X", "Kelas XI"],
+        times: { m1: ["rabu", "15.30"] }
+      }
+    ];
+
+    const DEFAULT_EVENTS = [
+      { day: "senin", time: "07.30 – 08.00", name: "Pembukaan Porseni", detail: "" },
+      { day: "senin", time: "08.00 – 09.30", name: "Jalan Santai", detail: "Rute sekitar sekolah • Semua siswa X & XI" },
+      { day: "senin", time: "12.30 – 13.45", name: "Lomba Adzan", detail: "Mushola" },
+      { day: "selasa", time: "11.00 – 12.30", name: "Hafalan Juz", detail: "Mushola / Ruang Kelas" },
+      { day: "rabu", time: "11.00 – 12.30", name: "Praktek Sholat", detail: "Mushola" },
+      { day: "kamis", time: "09.15 – 10.15", name: "Masukkan Paku ke Botol", detail: "Halaman Sekolah" },
+      { day: "kamis", time: "10.30 – 12.00", name: "Lomba Tari", detail: "Panggung / Aula" },
+      { day: "kamis", time: "12.45 – 14.30", name: "Nyanyi Solo", detail: "Panggung / Aula" },
+      { day: "kamis", time: "15.30 – 17.00", name: "Cadangan Bola Mini (jika hujan)", detail: "Lapangan Bola" },
+      { day: "jumat", time: "08.00 – 09.45", name: "Sambung Lagu (Guru & Siswa)", detail: "Panggung / Aula" },
+      { day: "jumat", time: "10.15 – 11.15", name: "Penutupan & Pembagian Hadiah", detail: "Panggung / Aula" }
+    ];
+
+    const OTHER_EVENTS = [
+      { id: "adzan", title: "Lomba Adzan" },
+      { id: "hafalan", title: "Hafalan Juz" },
+      { id: "sholat", title: "Praktek Sholat" },
+      { id: "tari", title: "Lomba Tari" },
+      { id: "nyanyi", title: "Nyanyi Solo" },
+      { id: "sambung", title: "Sambung Lagu (Guru & Siswa)" },
+      { id: "paku", title: "Masukkan Paku ke Botol" },
+      { id: "jalansantai", title: "Jalan Santai (Doorprize)" }
+    ];
+
+    const STATUS = {
+      belum: { label: "Belum Mulai", cls: "st-belum" },
+      live: { label: "Berlangsung", cls: "st-live" },
+      selesai: { label: "Selesai", cls: "st-selesai" },
+      tunda: { label: "Ditunda", cls: "st-tunda" }
+    };
+
+    const STORAGE_KEY = "porseni_smkn7_jeneponto_v4";
+    const DEFAULT_PIN = "1234";
+    const DEFAULT_SUPER_PIN = "9999";
+
+    /* ================= STATE ================= */
+    function initSport(def) {
+      const keys = def.type === "ko" ? KO_KEYS : ["m1"];
+      const winners = {}, scores = {}, times = {};
+      keys.forEach(k => {
+        winners[k] = null;
+        scores[k] = ["", ""];
+        times[k] = { day: def.times[k][0], time: def.times[k][1] };
+      });
+      return {
+        mode: 6,
+        slots: def.type === "ko" ? [...def.slots6] : [...def.teams],
+        drawn: false,
+        winners, scores, times
+      };
+    }
+
+    function createInitialState() {
+      const sports = {};
+      SPORTS.forEach(def => { sports[def.id] = initSport(def); });
+      const others = {};
+      const otherScores = {};
+      OTHER_EVENTS.forEach(e => {
+        others[e.id] = { j1: "", j2: "", j3: "" };
+        otherScores[e.id] = {};
+        SIX.forEach(cls => { otherScores[e.id][cls] = { nama: "", nilai: "" }; });
+      });
+      return {
+        v: 4,
+        pin: DEFAULT_PIN,
+        superPin: DEFAULT_SUPER_PIN,
+        announcement: "Selamat mengikuti PORSENI SMKN 7 Jeneponto 2026. Seluruh tim harap hadir 10 menit sebelum jadwal tanding.",
+        events: DEFAULT_EVENTS.map((e, i) => ({ id: i + 1, status: "belum", ...e })),
+        sports,
+        others,
+        otherScores,
+        logs: []
+      };
+    }
+
+    function ensureOtherScores(st) {
+      if (!st.otherScores) st.otherScores = {};
+      OTHER_EVENTS.forEach(e => {
+        if (!st.otherScores[e.id]) st.otherScores[e.id] = {};
+        SIX.forEach(cls => {
+          if (!st.otherScores[e.id][cls]) st.otherScores[e.id][cls] = { nama: "", nilai: "" };
+        });
+      });
+      return st;
+    }
+
+    function isValidState(s) {
+      return s && s.v === 4 && s.sports && s.events && s.others;
+    }
+
+    function readLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (isValidState(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function encodeHash(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function decodeHash(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function loadState() {
+      const local = readLocal();
+      if (local) {
+        if (!local.superPin) local.superPin = DEFAULT_SUPER_PIN;
+        if (!Array.isArray(local.logs)) local.logs = [];
+      }
+      if (location.hash.startsWith("#view=")) {
+        try {
+          const shared = decodeHash(location.hash.slice(6));
+          if (isValidState(shared)) {
+            shared.pin = (local && local.pin) || DEFAULT_PIN;
+            shared.superPin = (local && local.superPin) || DEFAULT_SUPER_PIN;
+            shared.logs = (local && local.logs) || [];
+            return ensureOtherScores(shared);
+          }
+        } catch (e) {}
+      }
+      return ensureOtherScores(local || createInitialState());
+    }
+
+    let appState = loadState();
+    let isPanitia = false;
+    let isSuperAdmin = false;
+    let currentActor = "";
+    let sessionPin = "";
+    let cloudEnabled = false;
+    let currentPage = "home";
+    let homeDay = pickDefaultDay();
+    let jadwalFilter = "all";
+    let baganSport = SPORTS[0].id;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function applyServerState(remote, logs) {
+      if (!remote || !isValidState(remote)) return;
+      const keepPin = appState.pin;
+      const keepSuper = appState.superPin;
+      const keepLogs = Array.isArray(logs) ? logs : appState.logs;
+      appState = ensureOtherScores({
+        ...remote,
+        pin: keepPin,
+        superPin: keepSuper,
+        logs: keepLogs || []
+      });
+      saveState();
+    }
+
+    async function syncFromServer(silent = true) {
+      if (location.protocol === "file:") return;
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) {
+          cloudEnabled = true;
+          if (data.state) {
+            applyServerState(data.state);
+          }
+          renderAll();
+        }
+      } catch (e) {
+        if (!silent) alert("Gagal mengambil data dari server.");
+      }
+    }
+
+    async function pushToServer(logAction) {
+      if (!cloudEnabled || !sessionPin) return;
+      try {
+        const payload = JSON.parse(JSON.stringify(appState));
+        delete payload.pin;
+        delete payload.superPin;
+        delete payload.logs;
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            action: "save",
+            pin: sessionPin,
+            actor: currentActor,
+            state: payload,
+            logAction
+          })
+        });
+        const data = await res.json();
+        if (res.status === 409 && data && data.state) {
+          alert(data.error || "Data sudah diperbarui oleh panitia lain.");
+          applyServerState(data.state);
+          renderAll();
+          return;
+        }
+        if (data && data.ok) {
+          if (Array.isArray(data.logs) && isSuperAdmin) {
+            appState.logs = data.logs;
+            saveState();
+            renderLogs();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function addLog(action, skipPush = false) {
+      if (!Array.isArray(appState.logs)) appState.logs = [];
+      appState.logs.unshift({
+        time: formatNow(),
+        actor: currentActor || (isSuperAdmin ? "Super Admin" : "Panitia"),
+        role: isSuperAdmin ? "Super Admin" : "Panitia",
+        action
+      });
+      if (appState.logs.length > 200) appState.logs.length = 200;
+      saveState();
+      if (isSuperAdmin) renderLogs();
+      if (!skipPush) pushToServer(action);
+    }
+
+    function todayIso() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function pickDefaultDay() {
+      const t = todayIso();
+      const found = DAYS.find(d => d.iso === t);
+      if (found) return found.day;
+      if (t < DAYS[0].iso) return DAYS[0].day;
+      return DAYS[DAYS.length - 1].day;
+    }
+
+    function timeToMin(t) {
+      const m = String(t || "").match(/(\d{1,2})[.:](\d{2})/);
+      return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 9999;
+    }
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* ================= LOGIKA BAGAN ================= */
+    function hasResults(st) {
+      const anyWinner = Object.values(st.winners).some(Boolean);
+      const anyScore = Object.values(st.scores).some(s => (s[0] || "") !== "" || (s[1] || "") !== "");
+      return anyWinner || anyScore;
+    }
+
+    function computeSport(id) {
+      const def = SPORTS.find(s => s.id === id);
+      const st = appState.sports[id];
+      const W = st.winners;
+      const M = {};
+
+      const mk = (key, teams, tbd, slotIdx) => {
+        if (W[key] && !teams.includes(W[key])) W[key] = null;
+        const winner = W[key] || null;
+        M[key] = {
+          key,
+          teams,
+          tbd: tbd || ["", ""],
+          slotIdx: slotIdx || [null, null],
+          winner,
+          loser: winner ? teams.find(t => t !== winner) : null,
+          score: st.scores[key] || ["", ""],
+          day: st.times[key].day,
+          time: st.times[key].time,
+          label: def.type === "final" ? "Final" : MATCH_LABEL[key]
+        };
+        return M[key];
+      };
+
+      if (def.type === "final") {
+        mk("m1", [st.slots[0], st.slots[1]]);
+        return { def, st, M, podium: [M.m1.winner, M.m1.loser, null] };
+      }
+
+      const sl = st.slots;
+      mk("m1", [sl[0], sl[1]], null, [0, 1]);
+      if (st.mode === 6) {
+        mk("m2", [sl[3], sl[4]], null, [3, 4]);
+        mk("m3", [sl[2], M.m1.winner], ["", "Menang Laga 1"], [2, null]);
+        mk("m4", [sl[5], M.m2.winner], ["", "Menang Laga 2"], [5, null]);
+      } else {
+        W.m2 = null;
+        mk("m3", [sl[2], M.m1.winner], ["", "Menang Laga 1"], [2, null]);
+        mk("m4", [sl[3], sl[4]], null, [3, 4]);
+      }
+      mk("m5", [M.m3.loser, M.m4.loser], ["Kalah SF 1", "Kalah SF 2"]);
+      mk("m6", [M.m3.winner, M.m4.winner], ["Menang SF 1", "Menang SF 2"]);
+      return { def, st, M, podium: [M.m6.winner, M.m6.loser, M.m5.winner] };
+    }
+
+    function allMatches() {
+      const list = [];
+      SPORTS.forEach((def, order) => {
+        const c = computeSport(def.id);
+        Object.values(c.M).forEach(m => list.push({ def, m, order }));
+      });
+      return list;
+    }
+
+    function pickWinner(id, key, idx) {
+      if (!isPanitia) return;
+      const c = computeSport(id);
+      const m = c.M[key];
+      const team = m.teams[idx];
+      const other = m.teams[1 - idx];
+      if (!team) return;
+      if (!other) { alert("Lawan pada laga ini belum ditentukan."); return; }
+      const next = c.st.winners[key] === team ? null : team;
+      c.st.winners[key] = next;
+      computeSport(id);
+      addLog(next
+        ? `Tetapkan pemenang ${c.def.title} (${m.label}): ${next}`
+        : `Batalkan pemenang ${c.def.title} (${m.label})`);
+      renderAll();
+    }
+
+    function updateScore(id, key, idx, val) {
+      if (!isPanitia) return;
+      const def = SPORTS.find(s => s.id === id);
+      const clean = val.trim();
+      appState.sports[id].scores[key][idx] = clean;
+      const c = computeSport(id);
+      const m = c.M[key];
+      const s = appState.sports[id].scores[key];
+      const label = def.type === "final" ? "Final" : MATCH_LABEL[key];
+
+      const n0 = s[0] !== "" ? Number(s[0]) : NaN;
+      const n1 = s[1] !== "" ? Number(s[1]) : NaN;
+      if (m && m.teams[0] && m.teams[1] && !isNaN(n0) && !isNaN(n1)) {
+        if (n0 > n1) c.st.winners[key] = m.teams[0];
+        else if (n1 > n0) c.st.winners[key] = m.teams[1];
+        else c.st.winners[key] = null;
+        computeSport(id);
+      }
+
+      const wText = c.st.winners[key] ? ` → Pemenang: ${c.st.winners[key]}` : "";
+      addLog(`Ubah skor ${def.title} (${label}): ${s[0] || "-"} - ${s[1] || "-"}${wText}`);
+      renderAll();
+    }
+
+    function updateMatchTime(id, key, field, val) {
+      if (!isPanitia) return;
+      const def = SPORTS.find(s => s.id === id);
+      appState.sports[id].times[key][field] = val;
+      const t = appState.sports[id].times[key];
+      const label = def.type === "final" ? "Final" : MATCH_LABEL[key];
+      addLog(`Ubah jadwal ${def.title} (${label}) → ${dayInfo(t.day).label}, ${t.time}`);
+      renderHome();
+      renderJadwal();
+    }
+
+    function updateSlot(id, idx, val) {
+      if (!isPanitia) return;
+      const def = SPORTS.find(s => s.id === id);
+      const st = appState.sports[id];
+      if (st.drawn || hasResults(st)) return;
+      const old = st.slots[idx];
+      const swapIdx = st.slots.indexOf(val);
+      if (swapIdx !== -1 && swapIdx !== idx) st.slots[swapIdx] = old;
+      st.slots[idx] = val;
+      addLog(`Ubah susunan ${def.title}: slot ${idx + 1} → ${val}`);
+      renderAll();
+    }
+
+    function drawSport(id) {
+      if (!isPanitia) return;
+      const def = SPORTS.find(s => s.id === id);
+      const st = appState.sports[id];
+      if (st.drawn) return;
+      if (!confirm("Acak undian hanya bisa dilakukan SATU KALI untuk semua panitia. Setelah diacak, susunan tim akan dikunci. Lanjutkan?")) return;
+      const base = [...(st.mode === 6 ? SIX : FIVE)];
+      for (let i = base.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [base[i], base[j]] = [base[j], base[i]];
+      }
+      st.slots = base;
+      st.drawn = true;
+      Object.keys(st.winners).forEach(k => { st.winners[k] = null; st.scores[k] = ["", ""]; });
+      addLog(`Acak undian & kunci bagan ${def.title}`);
+      renderAll();
+    }
+
+    function lockSlots(id) {
+      if (!isPanitia) return;
+      const def = SPORTS.find(s => s.id === id);
+      const st = appState.sports[id];
+      if (st.drawn) return;
+      if (!confirm("Kunci susunan tim saat ini sebagai hasil undian resmi?")) return;
+      st.drawn = true;
+      addLog(`Kunci susunan manual ${def.title}`);
+      renderAll();
+    }
+
+    function toggleMode(id) {
+      if (!isSuperAdmin) return;
+      const def = SPORTS.find(s => s.id === id);
+      const st = appState.sports[id];
+      if (st.drawn || hasResults(st) || !def.allow5) return;
+      st.mode = st.mode === 6 ? 5 : 6;
+      st.slots = st.mode === 6 ? [...def.slots6] : [...def.slots5];
+      addLog(`Ubah format ${def.title} menjadi ${st.mode} tim`);
+      renderAll();
+    }
+
+    function resetScores(id) {
+      if (!isSuperAdmin) return;
+      const def = SPORTS.find(s => s.id === id);
+      if (!confirm("Hapus semua skor dan pemenang pada cabang ini? (Susunan tim tetap)")) return;
+      const st = appState.sports[id];
+      Object.keys(st.winners).forEach(k => { st.winners[k] = null; st.scores[k] = ["", ""]; });
+      addLog(`Reset skor & pemenang ${def.title}`);
+      renderAll();
+    }
+
+    function unlockDraw(id) {
+      if (!isSuperAdmin) return;
+      const def = SPORTS.find(s => s.id === id);
+      if (!confirm("Buka kunci undian cabang ini? Skor yang ada akan direset agar susunan bisa diubah ulang.")) return;
+      const st = appState.sports[id];
+      st.drawn = false;
+      Object.keys(st.winners).forEach(k => { st.winners[k] = null; st.scores[k] = ["", ""]; });
+      addLog(`Buka kunci undian ${def.title}`);
+      renderAll();
+    }
+
+    /* ================= NAVIGASI ================= */
+    function setPage(p) {
+      currentPage = p;
+      document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + p));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ================= BERANDA ================= */
+    function setHomeDay(d) { homeDay = d; renderHome(); }
+
+    function renderHome() {
+      const today = todayIso();
+      document.getElementById("home-chips").innerHTML = DAYS.map(d => `
+        <button class="chip ${d.day === homeDay ? "active" : ""}" onclick="setHomeDay('${d.day}')">
+          ${d.chip}${d.iso === today ? '<span class="today-dot"></span>' : ""}
+        </button>
+      `).join("");
+
+      const ann = document.getElementById("home-announce");
+      if (appState.announcement) {
+        ann.textContent = "📢 " + appState.announcement;
+        ann.classList.remove("hidden");
+      } else {
+        ann.classList.add("hidden");
+      }
+
+      const d = dayInfo(homeDay);
+      const matches = allMatches()
+        .filter(x => x.m.day === homeDay)
+        .sort((a, b) => timeToMin(a.m.time) - timeToMin(b.m.time) || a.order - b.order);
+
+      const matchHtml = matches.map(({ def, m }) => {
+        const [a, b] = m.teams;
+        const teamCls = (t, side) => {
+          let c = "vs-team " + side;
+          if (!t) c += " tbd";
+          else if (m.winner === t) c += " win";
+          else if (m.winner) c += " lose";
+          return c;
+        };
+        const hasScore = m.score[0] !== "" && m.score[1] !== "";
+        const mid = hasScore ? `${esc(m.score[0])} - ${esc(m.score[1])}` : "VS";
+        return `
+          <div class="vs-item">
+            <div class="vs-sport">${esc(def.title)} • ${esc(m.label)}</div>
+            <div class="vs-meta">${d.label} | ${d.date} | ${esc(m.time)} WITA</div>
+            <div class="vs-row">
+              <div class="${teamCls(a, "left")}">${esc(a || m.tbd[0])}</div>
+              <div class="vs-mid ${hasScore ? "score" : ""}">${mid}</div>
+              <div class="${teamCls(b, "right")}">${esc(b || m.tbd[1])}</div>
+            </div>
+            ${m.winner ? `<div class="vs-done">🏆 Pemenang: ${esc(m.winner)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("home-matches").innerHTML = matches.length
+        ? matchHtml
+        : `<div class="board-empty">Tidak ada pertandingan olahraga pada ${d.label}, ${d.date}.</div>`;
+
+      const events = appState.events
+        .filter(e => e.day === homeDay)
+        .sort((a, b) => timeToMin(a.time) - timeToMin(b.time));
+
+      document.getElementById("home-events").innerHTML = events.length ? `
+        <div class="board-sub">Agenda Lainnya</div>
+        ${events.map(e => {
+          const st = STATUS[e.status] || STATUS.belum;
+          return `
+            <div class="ev-item">
+              <div class="ev-time">${esc(e.time)}</div>
+              <div class="ev-body">
+                <div class="ev-name">${esc(e.name)}</div>
+                <div class="ev-detail">${esc(e.detail)}</div>
+              </div>
+              ${e.status && e.status !== "belum" ? `<span class="status ${st.cls}">${st.label}</span>` : ""}
+            </div>
+          `;
+        }).join("")}
+      ` : "";
+    }
+
+    /* ================= JADWAL ================= */
+    function setJadwalFilter(f) { jadwalFilter = f; renderJadwal(); }
+
+    function updateEvent(id, field, val) {
+      if (!isPanitia) return;
+      const ev = appState.events.find(e => e.id === id);
+      if (!ev) return;
+      ev[field] = val;
+      addLog(`Ubah jadwal "${ev.name}" (${field} → ${val})`);
+      renderHome();
+      if (field === "day" || field === "status") renderJadwal();
+    }
+
+    function addEvent() {
+      if (!isPanitia) return;
+      const maxId = appState.events.reduce((mx, e) => Math.max(mx, e.id), 0);
+      const day = jadwalFilter !== "all" ? jadwalFilter : "senin";
+      appState.events.push({
+        id: maxId + 1,
+        day,
+        time: "08.00 – 09.00",
+        name: "Kegiatan Baru",
+        detail: "Lokasi",
+        status: "belum"
+      });
+      addLog(`Tambah kegiatan baru di hari ${dayInfo(day).label}`);
+      renderJadwal();
+      renderHome();
+    }
+
+    function deleteEvent(id) {
+      if (!isPanitia) return;
+      const ev = appState.events.find(e => e.id === id);
+      if (!confirm("Hapus kegiatan ini?")) return;
+      appState.events = appState.events.filter(e => e.id !== id);
+      addLog(`Hapus kegiatan "${ev ? ev.name : id}"`);
+      renderJadwal();
+      renderHome();
+    }
+
+    function renderJadwal() {
+      document.getElementById("jadwal-sub").textContent = isPanitia
+        ? "Mode Panitia: ubah hari, jam, kegiatan, atau status langsung di sini."
+        : "Senin–Jumat, 7–11 Desember 2026";
+
+      document.getElementById("jadwal-chips").innerHTML =
+        `<button class="chip ${jadwalFilter === "all" ? "active" : ""}" onclick="setJadwalFilter('all')">Semua</button>` +
+        DAYS.map(d => `<button class="chip ${jadwalFilter === d.day ? "active" : ""}" onclick="setJadwalFilter('${d.day}')">${d.chip}</button>`).join("");
+
+      document.getElementById("jadwal-add").classList.toggle("hidden", !isPanitia);
+
+      const matches = allMatches();
+      const days = jadwalFilter === "all" ? DAYS : DAYS.filter(d => d.day === jadwalFilter);
+
+      document.getElementById("jadwal-list").innerHTML = days.map(d => {
+        const items = [];
+        appState.events.filter(e => e.day === d.day).forEach(e => items.push({ kind: "event", t: timeToMin(e.time), e }));
+        matches.filter(x => x.m.day === d.day).forEach(x => items.push({ kind: "match", t: timeToMin(x.m.time), x }));
+        items.sort((a, b) => a.t - b.t);
+
+        const rows = items.map(it => {
+          if (it.kind === "match") {
+            const { def, m } = it.x;
+            const a = m.teams[0] || m.tbd[0];
+            const b = m.teams[1] || m.tbd[1];
+            const st = m.winner ? STATUS.selesai : STATUS.belum;
+            if (isPanitia) {
+              return `
+                <div class="sch-edit">
+                  <select onchange="updateMatchTime('${def.id}', '${m.key}', 'day', this.value)">
+                    ${DAYS.map(x => `<option value="${x.day}" ${x.day === m.day ? "selected" : ""}>${x.label}, ${x.chip.split(" ")[1]} Des</option>`).join("")}
+                  </select>
+                  <input type="text" value="${esc(m.time)}" onchange="updateMatchTime('${def.id}', '${m.key}', 'time', this.value)" />
+                  <div class="span2">
+                    <div class="sch-name">${esc(def.title)} — ${esc(m.label)}</div>
+                    <div class="sch-vs">${esc(a)} vs ${esc(b)}</div>
+                  </div>
+                  <span class="status ${st.cls}">${st.label}</span>
+                  <span></span>
+                </div>
+              `;
+            }
+            return `
+              <div class="sch">
+                <div class="sch-top">
+                  <span class="sch-time">${esc(m.time)}</span>
+                  <span class="status ${st.cls}">${st.label}</span>
+                </div>
+                <div class="sch-name">${esc(def.title)} — ${esc(m.label)}</div>
+                <div class="sch-vs">${esc(a)} vs ${esc(b)}</div>
+              </div>
+            `;
+          }
+          const e = it.e;
+          const st = STATUS[e.status] || STATUS.belum;
+          if (isPanitia) {
+            return `
+              <div class="sch-edit">
+                <select onchange="updateEvent(${e.id}, 'day', this.value)">
+                  ${DAYS.map(x => `<option value="${x.day}" ${x.day === e.day ? "selected" : ""}>${x.label}, ${x.chip.split(" ")[1]} Des</option>`).join("")}
+                </select>
+                <input type="text" value="${esc(e.time)}" onchange="updateEvent(${e.id}, 'time', this.value)" />
+                <input class="span2" type="text" value="${esc(e.name)}" placeholder="Nama kegiatan" onchange="updateEvent(${e.id}, 'name', this.value)" />
+                <input class="span2" type="text" value="${esc(e.detail)}" placeholder="Keterangan (opsional)" onchange="updateEvent(${e.id}, 'detail', this.value)" />
+                <select onchange="updateEvent(${e.id}, 'status', this.value)">
+                  ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === e.status ? "selected" : ""}>${v.label}</option>`).join("")}
+                </select>
+                <button class="btn btn-danger btn-sm" onclick="deleteEvent(${e.id})" title="Hapus">🗑️</button>
+              </div>
+            `;
+          }
+          return `
+            <div class="sch">
+              <div class="sch-top">
+                <span class="sch-time">${esc(e.time)}</span>
+                <span class="status ${st.cls}">${st.label}</span>
+              </div>
+              <div class="sch-name">${esc(e.name)}</div>
+              ${e.detail ? `<div class="sch-detail">${esc(e.detail)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="day-group">
+            <div class="day-head">${d.label}, ${d.date}</div>
+            ${rows || '<div class="muted" style="padding:10px 4px;">Belum ada kegiatan.</div>'}
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ================= BAGAN ================= */
+    function setBaganSport(id) { baganSport = id; renderBagan(); }
+
+    function teamRow(c, m, idx, editable) {
+      const id = c.def.id;
+      const team = m.teams[idx];
+      const slotIdx = m.slotIdx[idx];
+
+      if (editable && slotIdx !== null && slotIdx !== undefined) {
+        const pool = c.st.mode === 6 ? SIX : FIVE;
+        return `
+          <div class="trow">
+            <select onchange="updateSlot('${id}', ${slotIdx}, this.value)">
+              ${pool.map(p => `<option value="${esc(p)}" ${p === team ? "selected" : ""}>${esc(p)}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }
+
+      let cls = "trow";
+      if (!team) cls += " tbd";
+      else if (m.winner === team) cls += " win";
+      else if (m.winner) cls += " lose";
+
+      const canClick = isPanitia && team;
+      const scoreVal = m.score[idx] || "";
+      const scoreHtml = isPanitia
+        ? `<input class="score" type="text" inputmode="numeric" placeholder="-" value="${esc(scoreVal)}" onchange="updateScore('${id}', '${m.key}', ${idx}, this.value)" />`
+        : (scoreVal ? `<div class="score-v">${esc(scoreVal)}</div>` : "");
+
+      return `
+        <div class="${cls}">
+          <button class="tname ${canClick ? "click" : ""}" ${canClick ? "" : "disabled"} onclick="pickWinner('${id}', '${m.key}', ${idx})">${esc(team || m.tbd[idx])}</button>
+          ${scoreHtml}
+        </div>
+      `;
+    }
+
+    function matchHead(c, m) {
+      const lagaNo = c.def.type === "final" ? "" : `Laga ${m.key.slice(1)} • `;
+      return `<div class="mhead"><span>${lagaNo}${esc(m.label)}</span></div>`;
+    }
+
+    function matchBox(c, m, editable, isFinal) {
+      return `
+        <div class="mbox ${isFinal ? "final" : ""}">
+          ${matchHead(c, m)}
+          ${teamRow(c, m, 0, editable)}
+          ${teamRow(c, m, 1, editable)}
+        </div>
+      `;
+    }
+
+    function byeBox(c, slotIdx, editable) {
+      const team = c.st.slots[slotIdx];
+      if (editable) {
+        const pool = c.st.mode === 6 ? SIX : FIVE;
+        return `
+          <div class="mbox">
+            <div class="mhead"><span>Bye • Langsung Semifinal</span></div>
+            <div class="trow">
+              <select onchange="updateSlot('${c.def.id}', ${slotIdx}, this.value)">
+                ${pool.map(p => `<option value="${esc(p)}" ${p === team ? "selected" : ""}>${esc(p)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="mbox">
+          <div class="mhead"><span>Bye • Langsung Semifinal</span></div>
+          <div class="trow bye"><div class="tname">${esc(team)}</div></div>
+        </div>
+      `;
+    }
+
+    function renderBagan() {
+      document.getElementById("bagan-sub").textContent = isPanitia
+        ? "Mode Panitia: ketik skor di kotak kanan, lalu ketuk nama tim untuk menetapkan pemenang."
+        : "Cabang olahraga Kelas X & XI";
+
+      document.getElementById("bagan-chips").innerHTML = SPORTS.map(s =>
+        `<button class="chip ${baganSport === s.id ? "active" : ""}" onclick="setBaganSport('${s.id}')">${esc(s.title)}</button>`
+      ).join("");
+
+      const c = computeSport(baganSport);
+      const { def, st, M, podium } = c;
+      const editable = isPanitia && def.type === "ko" && !st.drawn && !hasResults(st);
+
+      let controls = "";
+      if (isPanitia) {
+        const parts = [];
+        if (def.type === "ko") {
+          if (st.drawn) {
+            parts.push(`<span class="draw-done">✓ Undian sudah dikunci</span>`);
+            if (isSuperAdmin) {
+              parts.push(`<button class="btn btn-outline btn-sm" onclick="unlockDraw('${def.id}')">🔓 Buka Kunci Undian</button>`);
+            }
+          } else if (!hasResults(st)) {
+            parts.push(`<button class="btn btn-primary btn-sm" onclick="drawSport('${def.id}')">🎲 Acak Undian (1x)</button>`);
+            parts.push(`<button class="btn btn-outline btn-sm" onclick="lockSlots('${def.id}')">🔒 Kunci Susunan Manual</button>`);
+            if (isSuperAdmin && def.allow5) {
+              parts.push(`<button class="btn btn-outline btn-sm" onclick="toggleMode('${def.id}')">⇄ ${st.mode === 6 ? "5 Tim (DKV gabung)" : "6 Tim"}</button>`);
+            }
+          }
+        }
+        if (isSuperAdmin) {
+          parts.push(`<button class="btn btn-danger btn-sm" onclick="resetScores('${def.id}')">↺ Reset Skor</button>`);
+        }
+        controls = parts.length ? `<div class="btn-row no-print">${parts.join("")}</div>` : "";
+      }
+
+      let bracketHtml = "";
+      if (def.type === "final") {
+        bracketHtml = `
+          <div style="max-width:420px;">
+            ${matchBox(c, M.m1, false, true)}
+          </div>
+          <div class="podium">
+            <span>🥇 <strong>Juara 1:</strong> ${podium[0] ? esc(podium[0]) : "<em>Belum ditentukan</em>"}</span>
+            <span>🥈 <strong>Juara 2:</strong> ${podium[1] ? esc(podium[1]) : "<em>Belum ditentukan</em>"}</span>
+          </div>
+        `;
+      } else {
+        const r1 = st.mode === 6
+          ? `${matchBox(c, M.m1, editable)}${byeBox(c, 2, editable)}${matchBox(c, M.m2, editable)}${byeBox(c, 5, editable)}`
+          : `${matchBox(c, M.m1, editable)}${byeBox(c, 2, editable)}`;
+        bracketHtml = `
+          <div class="bracket">
+            <div>
+              <div class="round-name">Penyisihan</div>
+              ${r1}
+            </div>
+            <div>
+              <div class="round-name">Semifinal</div>
+              ${matchBox(c, M.m3, editable)}
+              ${matchBox(c, M.m4, editable)}
+            </div>
+            <div>
+              <div class="round-name">Final &amp; Juara 3</div>
+              ${matchBox(c, M.m6, false, true)}
+              ${matchBox(c, M.m5, false)}
+            </div>
+          </div>
+          <div class="podium">
+            <span>🥇 <strong>Juara 1:</strong> ${podium[0] ? esc(podium[0]) : "<em>Belum ditentukan</em>"}</span>
+            <span>🥈 <strong>Juara 2:</strong> ${podium[1] ? esc(podium[1]) : "<em>Belum ditentukan</em>"}</span>
+            <span>🥉 <strong>Juara 3:</strong> ${podium[2] ? esc(podium[2]) : "<em>Belum ditentukan</em>"}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById("bagan-content").innerHTML = `
+        <div class="card">
+          <div class="sport-head">
+            <div>
+              <div class="sport-title">${esc(def.title)}</div>
+              <div class="sport-rule">${esc(def.rule)} • ${esc(def.venue)}</div>
+            </div>
+            ${controls}
+          </div>
+          ${editable ? `<div class="lock-hint no-print">Pilih <strong>Acak Undian (1x)</strong> atau <strong>Kunci Susunan Manual</strong> terlebih dahulu agar kotak skor aktif.</div>` : ""}
+          ${bracketHtml}
+        </div>
+      `;
+    }
+
+    /* ================= JUARA & NILAI LOMBA LAINNYA ================= */
+    function computeOtherTop3(evId) {
+      ensureOtherScores(appState);
+      const entries = SIX.map(cls => {
+        const rec = appState.otherScores[evId][cls] || { nama: "", nilai: "" };
+        const num = rec.nilai !== "" ? Number(rec.nilai) : NaN;
+        return { cls, nama: (rec.nama || "").trim(), nilai: rec.nilai, num };
+      }).filter(x => !isNaN(x.num));
+      entries.sort((a, b) => b.num - a.num);
+      return entries.slice(0, 3).map(x =>
+        x.nama ? `${x.nama} (${x.cls}) — ${x.nilai}` : `${x.cls} — ${x.nilai}`
+      );
+    }
+
+    function updateOtherScore(evId, cls, field, val) {
+      if (!isPanitia) return;
+      ensureOtherScores(appState);
+      const clean = val.trim();
+      appState.otherScores[evId][cls][field] = clean;
+      const top3 = computeOtherTop3(evId);
+      if (top3.length) {
+        appState.others[evId] = { j1: top3[0] || "", j2: top3[1] || "", j3: top3[2] || "" };
+      }
+      const ev = OTHER_EVENTS.find(e => e.id === evId);
+      addLog(`Isi ${field} ${ev ? ev.title : evId} (${cls}): "${clean || "-"}"`);
+      renderJuara();
+    }
+
+    function updateOther(id, rank, val) {
+      if (!isPanitia) return;
+      const ev = OTHER_EVENTS.find(e => e.id === id);
+      const clean = val.trim();
+      appState.others[id][rank] = clean;
+      const rLabel = { j1: "Juara 1", j2: "Juara 2", j3: "Juara 3" }[rank] || rank;
+      addLog(`Ubah ${rLabel} ${ev ? ev.title : id}: "${clean || "-"}"`);
+    }
+
+    function renderJuara() {
+      ensureOtherScores(appState);
+      document.getElementById("juara-sub").textContent = isPanitia
+        ? "Mode Panitia: juara olahraga otomatis dari Bagan. Isi nilai per kelas untuk lomba seni/keagamaan/hiburan agar juara terhitung otomatis."
+        : "Hasil resmi PORSENI 2026";
+
+      const line = (medal, val) => `
+        <div class="jline"><span class="medal">${medal}</span>${val ? `<strong>${esc(val)}</strong>` : "<em>Belum diumumkan</em>"}</div>
+      `;
+
+      document.getElementById("juara-sport").innerHTML = SPORTS.map(def => {
+        const { podium } = computeSport(def.id);
+        return `
+          <div class="jcard">
+            <h3>${esc(def.title)}</h3>
+            ${line("🥇", podium[0])}
+            ${line("🥈", podium[1])}
+            ${def.type === "ko" ? line("🥉", podium[2]) : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("juara-other").innerHTML = OTHER_EVENTS.map(ev => {
+        const data = appState.others[ev.id] || { j1: "", j2: "", j3: "" };
+        const scoreMap = appState.otherScores[ev.id] || {};
+        if (isPanitia) {
+          const inp = (medal, rank) => `
+            <div class="jline"><span class="medal">${medal}</span>
+              <input type="text" placeholder="Otomatis dari nilai / isi manual" value="${esc(data[rank])}" onchange="updateOther('${ev.id}', '${rank}', this.value)" />
+            </div>
+          `;
+          const scoreRows = SIX.map(cls => {
+            const rec = scoreMap[cls] || { nama: "", nilai: "" };
+            return `
+              <div class="nilai-row">
+                <span class="nilai-cls">${cls}</span>
+                <input type="text" placeholder="Nama peserta (opsional)" value="${esc(rec.nama)}" onchange="updateOtherScore('${ev.id}','${cls}','nama',this.value)" />
+                <input class="nscore" type="text" inputmode="decimal" placeholder="Nilai" value="${esc(rec.nilai)}" onchange="updateOtherScore('${ev.id}','${cls}','nilai',this.value)" />
+              </div>
+            `;
+          }).join("");
+          return `
+            <div class="jcard">
+              <h3>${esc(ev.title)}</h3>
+              ${inp("🥇", "j1")}${inp("🥈", "j2")}${inp("🥉", "j3")}
+              <details class="nilai-details" open>
+                <summary>📝 Input Nilai per Kelas (Otomatis Urut Juara)</summary>
+                <div class="nilai-grid">${scoreRows}</div>
+              </details>
+            </div>
+          `;
+        }
+        return `<div class="jcard"><h3>${esc(ev.title)}</h3>${line("🥇", data.j1)}${line("🥈", data.j2)}${line("🥉", data.j3)}</div>`;
+      }).join("");
+    }
+
+    /* ================= PANITIA ================= */
+    const LAST_NAME_KEY = "porseni_smkn7_last_actor";
+
+    function openPin() {
+      let last = "";
+      try { last = localStorage.getItem(LAST_NAME_KEY) || ""; } catch (e) {}
+      document.getElementById("pin-name").value = last;
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-name-error").classList.add("hidden");
+      document.getElementById("pin-error").classList.add("hidden");
+      document.getElementById("pin-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById(last ? "pin-input" : "pin-name").focus(), 50);
+    }
+
+    function closePin() {
+      document.getElementById("pin-modal").classList.add("hidden");
+    }
+
+    async function submitPin() {
+      const nameVal = document.getElementById("pin-name").value.trim();
+      const val = document.getElementById("pin-input").value;
+      document.getElementById("pin-name-error").classList.add("hidden");
+      document.getElementById("pin-error").classList.add("hidden");
+
+      if (cloudEnabled) {
+        try {
+          const payload = JSON.parse(JSON.stringify(appState));
+          delete payload.pin;
+          delete payload.superPin;
+          delete payload.logs;
+          const res = await fetch("/api/state", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action: "auth", pin: val, actor: nameVal, state: payload })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            document.getElementById("pin-error").classList.remove("hidden");
+            return;
+          }
+          if (data.role === "panitia" && !nameVal) {
+            document.getElementById("pin-name-error").classList.remove("hidden");
+            document.getElementById("pin-name").focus();
+            return;
+          }
+          isSuperAdmin = data.role === "super";
+          isPanitia = true;
+          sessionPin = val;
+          currentActor = nameVal || "Super Admin";
+          if (nameVal) { try { localStorage.setItem(LAST_NAME_KEY, nameVal); } catch (e) {} }
+          if (data.state) applyServerState(data.state, data.logs);
+          closePin();
+          renderAll();
+          return;
+        } catch (e) {
+          alert("Koneksi ke server Netlify gagal. Coba lagi.");
+          return;
+        }
+      }
+
+      const superPin = appState.superPin || DEFAULT_SUPER_PIN;
+      if (val === superPin) {
+        isSuperAdmin = true;
+        isPanitia = true;
+        sessionPin = val;
+        currentActor = nameVal || "Super Admin";
+        if (nameVal) { try { localStorage.setItem(LAST_NAME_KEY, nameVal); } catch (e) {} }
+        addLog("Masuk ke Mode Super Admin", true);
+        closePin();
+        renderAll();
+      } else if (val === appState.pin) {
+        if (!nameVal) {
+          document.getElementById("pin-name-error").classList.remove("hidden");
+          document.getElementById("pin-name").focus();
+          return;
+        }
+        isSuperAdmin = false;
+        isPanitia = true;
+        sessionPin = val;
+        currentActor = nameVal;
+        try { localStorage.setItem(LAST_NAME_KEY, nameVal); } catch (e) {}
+        addLog("Masuk ke Mode Panitia", true);
+        closePin();
+        renderAll();
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+      }
+    }
+
+    function exitPanitia() {
+      isPanitia = false;
+      isSuperAdmin = false;
+      currentActor = "";
+      sessionPin = "";
+      renderAll();
+    }
+
+    function saveAnnouncement() {
+      appState.announcement = document.getElementById("input-announce").value.trim();
+      addLog(`Ubah pengumuman: "${appState.announcement || "(dikosongkan)"}"`);
+      renderHome();
+      alert("Pengumuman disimpan.");
+    }
+
+    async function changePin() {
+      const np = document.getElementById("input-new-pin").value.trim();
+      if (np.length < 4) { alert("PIN minimal 4 karakter."); return; }
+      if (cloudEnabled) {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "changePin", pin: sessionPin, actor: currentActor, newPin: np })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) { alert(data.error || "Gagal mengubah PIN."); return; }
+        if (!isSuperAdmin) sessionPin = np;
+        if (Array.isArray(data.logs) && isSuperAdmin) { appState.logs = data.logs; renderLogs(); }
+        document.getElementById("input-new-pin").value = "";
+        alert("PIN panitia berhasil diubah di server.");
+        return;
+      }
+      if (np === (appState.superPin || DEFAULT_SUPER_PIN)) { alert("PIN Panitia tidak boleh sama dengan PIN Super Admin."); return; }
+      appState.pin = np;
+      addLog("Ubah PIN Panitia");
+      document.getElementById("input-new-pin").value = "";
+      alert("PIN panitia berhasil diubah.");
+    }
+
+    async function changeSuperPin() {
+      if (!isSuperAdmin) return;
+      const np = document.getElementById("input-new-super-pin").value.trim();
+      if (np.length < 4) { alert("PIN minimal 4 karakter."); return; }
+      if (cloudEnabled) {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "changeSuperPin", pin: sessionPin, actor: currentActor, newSuperPin: np })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) { alert(data.error || "Gagal mengubah PIN."); return; }
+        sessionPin = np;
+        if (Array.isArray(data.logs)) { appState.logs = data.logs; renderLogs(); }
+        document.getElementById("input-new-super-pin").value = "";
+        alert("PIN Super Admin berhasil diubah di server.");
+        return;
+      }
+      if (np === appState.pin) { alert("PIN Super Admin tidak boleh sama dengan PIN Panitia."); return; }
+      appState.superPin = np;
+      addLog("Ubah PIN Super Admin");
+      document.getElementById("input-new-super-pin").value = "";
+      alert("PIN Super Admin berhasil diubah.");
+    }
+
+    function factoryReset() {
+      if (!isSuperAdmin) return;
+      if (!confirm("Reset SEMUA data (jadwal, undian, skor, juara) ke awal?")) return;
+      if (!confirm("Yakin? Tindakan ini tidak bisa dibatalkan.")) return;
+      const pin = appState.pin;
+      const superPin = appState.superPin || DEFAULT_SUPER_PIN;
+      appState = createInitialState();
+      appState.pin = pin;
+      appState.superPin = superPin;
+      addLog("Reset semua data ke awal");
+      renderAll();
+    }
+
+    async function clearLogs() {
+      if (!isSuperAdmin) return;
+      if (!confirm("Hapus semua catatan log aktivitas?")) return;
+      appState.logs = [];
+      saveState();
+      if (cloudEnabled && sessionPin) {
+        try {
+          await fetch("/api/state", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action: "clearLogs", pin: sessionPin, actor: currentActor })
+          });
+        } catch (e) {}
+      }
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const box = document.getElementById("log-list");
+      if (!box) return;
+      const logs = appState.logs || [];
+      if (!logs.length) {
+        box.innerHTML = `<div class="muted" style="padding:8px 0;">Belum ada catatan aktivitas.</div>`;
+        return;
+      }
+      box.innerHTML = logs.map(l => `
+        <div class="log-item">
+          <div class="log-meta">
+            <span class="log-actor ${l.role === "Super Admin" ? "super" : ""}">${esc(l.actor)} (${esc(l.role)})</span>
+            <span>${esc(l.time)}</span>
+          </div>
+          <div>${esc(l.action)}</div>
+        </div>
+      `).join("");
+    }
+
+    function copyShareLink() {
+      const payload = JSON.parse(JSON.stringify(appState));
+      delete payload.pin;
+      delete payload.superPin;
+      delete payload.logs;
+      const url = location.href.split("#")[0] + "#view=" + encodeHash(payload);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => alert("Link peserta berhasil disalin. Bagikan ke grup agar peserta melihat data terbaru."))
+          .catch(() => prompt("Salin link berikut:", url));
+      } else {
+        prompt("Salin link berikut:", url);
+      }
+    }
+
+    function exportJSON() {
+      const payload = JSON.parse(JSON.stringify(appState));
+      delete payload.pin;
+      delete payload.superPin;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data-porseni-smkn7-2026.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!isValidState(parsed)) throw new Error("invalid");
+          parsed.pin = appState.pin;
+          parsed.superPin = appState.superPin || DEFAULT_SUPER_PIN;
+          if (!Array.isArray(parsed.logs)) parsed.logs = appState.logs || [];
+          appState = parsed;
+          addLog("Impor data JSON");
+          renderAll();
+          alert("Data berhasil dimuat.");
+        } catch (err) {
+          alert("File tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function renderLainnya() {
+      document.getElementById("panitia-login-card").classList.toggle("hidden", isPanitia);
+      document.getElementById("panitia-tools").classList.toggle("hidden", !isPanitia);
+      document.getElementById("super-admin-section").classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("panitia-tools-title").textContent = isSuperAdmin
+        ? "👑 Pengaturan Super Admin"
+        : "⚙️ Pengaturan Panitia";
+      document.getElementById("input-announce").value = appState.announcement || "";
+      if (isSuperAdmin) renderLogs();
+    }
+
+    function renderAll() {
+      document.getElementById("admin-strip").classList.toggle("hidden", !isPanitia);
+      const syncTag = cloudEnabled ? " • ☁️ Online" : " • 💾 Lokal";
+      document.getElementById("admin-strip-label").textContent = isSuperAdmin
+        ? `👑 SUPER ADMIN • ${currentActor}${syncTag}`
+        : `🛠️ PANITIA • ${currentActor}${syncTag}`;
+      renderHome();
+      renderJadwal();
+      renderBagan();
+      renderJuara();
+      renderLainnya();
+    }
+
+    renderAll();
+    syncFromServer(true);
+    setInterval(() => { if (!isPanitia && cloudEnabled) syncFromServer(true); }, 20000);
+  </script>
+</body>
+</html>
