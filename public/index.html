@@ -51,8 +51,8 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px;
       box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
     }
     .nav-btn {
@@ -62,7 +62,7 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       color: #64748b;
       padding: 5px 0;
@@ -70,7 +70,7 @@
       border-radius: 12px;
       font-family: inherit;
     }
-    .nav-btn .ico { font-size: 21px; line-height: 1; }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
     .nav-btn.active { color: var(--primary); }
     .nav-btn.active .ico { transform: translateY(-1px) scale(1.08); }
 
@@ -82,7 +82,7 @@
         left: auto;
         right: auto;
         bottom: auto;
-        max-width: 640px;
+        max-width: 740px;
         margin: 0 auto 18px;
         border: 1px solid var(--border);
         border-radius: 999px;
@@ -498,6 +498,21 @@
     }
     .add-lomba-box .span2 { grid-column: span 2; }
     .sch-highlight { background: #fef9c3; border-radius: 8px; transition: background 1.2s ease; }
+    .reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .reg-grid .span2 { grid-column: span 2; }
+    .reg-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .reg-item:last-child { border-bottom: none; }
+    .reg-name { font-weight: 700; font-size: 13.5px; }
+    .reg-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .btn-green { background: #15803d; color: #ffffff; }
+    .btn-green:hover { background: #166534; }
 
     /* ===== Modal ===== */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
@@ -523,6 +538,7 @@
       <button class="nav-btn active" data-page="home" onclick="setPage('home')"><span class="ico">🏠</span><span>Beranda</span></button>
       <button class="nav-btn" data-page="jadwal" onclick="setPage('jadwal')"><span class="ico">📅</span><span>Jadwal</span></button>
       <button class="nav-btn" data-page="bagan" onclick="setPage('bagan')"><span class="ico">🏆</span><span>Bagan</span></button>
+      <button class="nav-btn" data-page="daftar" onclick="setPage('daftar')"><span class="ico">📝</span><span>Daftar</span></button>
       <button class="nav-btn" data-page="juara" onclick="setPage('juara')"><span class="ico">🥇</span><span>Juara</span></button>
       <button class="nav-btn" data-page="lainnya" onclick="setPage('lainnya')"><span class="ico">☰</span><span>Lainnya</span></button>
     </nav>
@@ -564,10 +580,82 @@
       <div id="bagan-content"></div>
     </section>
 
+    <!-- PENDAFTARAN PESERTA -->
+    <section id="page-daftar" class="page">
+      <div class="page-title">Pendaftaran Peserta</div>
+      <div class="page-sub">Daftarkan perwakilan kelas / tim untuk setiap lomba</div>
+
+      <div class="card no-print">
+        <h2>📝 Form Pendaftaran</h2>
+        <div class="reg-grid">
+          <div class="span2">
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Pilih Lomba</label>
+            <select id="reg-lomba"></select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Kelas / Kategori</label>
+            <select id="reg-kelas" onchange="updateSiswaDatalist()">
+              <option value="X DKV">X DKV</option>
+              <option value="X TKJ">X TKJ</option>
+              <option value="X TSM">X TSM</option>
+              <option value="XI DKV">XI DKV</option>
+              <option value="XI TKJ">XI TKJ</option>
+              <option value="XI TSM">XI TSM</option>
+              <option value="Kelas X">Kelas X (Angkatan)</option>
+              <option value="Kelas XI">Kelas XI (Angkatan)</option>
+              <option value="Guru">Guru</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Nama Peserta / Kapten Tim</label>
+            <input type="text" id="reg-nama" list="siswa-datalist" placeholder="Ketik / pilih nama siswa" />
+            <datalist id="siswa-datalist"></datalist>
+          </div>
+          <div class="span2">
+            <input type="text" id="reg-catatan" placeholder="Anggota tim / catatan (opsional)" />
+          </div>
+          <button class="btn btn-primary span2" style="justify-content:center;" onclick="submitRegistration()">✅ Daftarkan Peserta</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2>Peserta Terdaftar (<span id="reg-count">0</span>)</h2>
+          </div>
+          <div class="btn-row no-print">
+            <button class="btn btn-green btn-sm" onclick="exportParticipantsExcel()">📋 Export Peserta (Excel)</button>
+            <button class="btn btn-green btn-sm" onclick="exportWinnersExcel()">📊 Export Pemenang (Excel)</button>
+          </div>
+        </div>
+        <div class="reg-grid no-print" style="margin-top:0; margin-bottom:10px;">
+          <select id="reg-filter-lomba" onchange="renderDaftarList()"></select>
+          <select id="reg-filter-kelas" onchange="renderDaftarList()">
+            <option value="all">Semua Kelas</option>
+            <option value="X DKV">X DKV</option>
+            <option value="X TKJ">X TKJ</option>
+            <option value="X TSM">X TSM</option>
+            <option value="XI DKV">XI DKV</option>
+            <option value="XI TKJ">XI TKJ</option>
+            <option value="XI TSM">XI TSM</option>
+            <option value="Kelas X">Kelas X</option>
+            <option value="Kelas XI">Kelas XI</option>
+            <option value="Guru">Guru</option>
+          </select>
+        </div>
+        <div id="reg-list"></div>
+      </div>
+    </section>
+
     <!-- JUARA -->
     <section id="page-juara" class="page">
-      <div class="page-title">Papan Juara</div>
-      <div class="page-sub" id="juara-sub">Hasil resmi PORSENI 2026</div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div class="page-title">Papan Juara</div>
+          <div class="page-sub" id="juara-sub">Hasil resmi PORSENI 2026</div>
+        </div>
+        <button class="btn btn-green btn-sm no-print" onclick="exportWinnersExcel()">📊 Export Pemenang (Excel)</button>
+      </div>
       <div class="section-label">Cabang Olahraga</div>
       <div id="juara-sport" class="juara-grid"></div>
       <div class="section-label">Lomba Seni, Keagamaan &amp; Hiburan</div>
@@ -720,6 +808,14 @@
 
     const SIX = ["X DKV", "X TKJ", "X TSM", "XI DKV", "XI TKJ", "XI TSM"];
     const FIVE = ["DKV (X+XI)", "X TKJ", "X TSM", "XI TKJ", "XI TSM"];
+    const STUDENTS_BY_CLASS = {
+      "X DKV": ["Bagas Nasir","Desi","Fatimah Az Zahra Irwan","Isna","Khaila","M. FAHMI ISMAIL","Muh. Riki Anto","Nur Afitra Azzahrah","Nur Saskia","Nuraeni Putri","Nursela","Sitti Ayu Aswari","Suci"],
+      "X TKJ": ["ASMA AL HUSNA","Alma Hira","Annisa Rahayu","Asyifa Nur Alyana","Atasyah Asbar","EMMY","FITRI RAMADANI","Husna Awalia Mutia","M Alif Maulana Putra","M. Nasril Ilham","MUH. HAFIS","MUH.FAHRI","MUHAMMAD NUR RAMADHAN","Mila Karmila","Muh Alif","Muh. Rezki Aditia","Nirwansyah","Nur Isra Zyahra","Nur Nasra Aulia","Nurdevi Aulia","Nurhalipa","RAHMAT","RAHMATULLAH","Reski Rahmadani","Reyhank","ST Nurul Fauziah A Said","ST. FATIMA HERMANSYA","Sabrina Sanda","Safira Dewi Lestari","Sahira Adinda Putri","Salsabilah"],
+      "X TSM": ["AAN","ABD. RAUF","ASWAN","Ahmad Dhanil","Angga Bayu Pratama R","Aso Restu.S","Awal Andika","Fausan","Irfan Samsurya","Irwan","Junaedi Rahmat","Jusran","Khaerul Akbar","MUH. ANUGRAH ANWAR","Muh. Arya Saputra","Muh. Idsar","Muh. Rehan Erlangga","NANANG KOSIM","RIKI","Rehan Ardiansya","Reski Aditia","Riki Perdana"],
+      "XI DKV": ["ARIEL","DIMAS","FITRA AYU DIA LESTARI","INDIRA","KEISHA","KHUSNUL KHATIMAH AHMAD","Karsi Prabu Kasturi. Y","Nur Fina Al Islamiah","Pratiwi Nengsi","Salwa Rahayu Putri","Sitti Nur Waisyah Salam"],
+      "XI TKJ": ["AHMAD FADIL","ALDA NANDA SARI","Aril Saputra","ESTI","HADIJAH","Huswatul Khasanah","Jelsi","Laura","Mirna","Muh. Haidir Aqsa","Muh. Haikal","NUR INNAH PERMATASARI","Naurah Rayyani Burhan","Nur Aila Putri Analika","Nurfadilah","Nursiah","Rahma Dani","Rena","Reski Aditia Putra","Riska","ST. Fatima AZ-Zahra","Selviana","Sri Ayu Nengsi","Yamel"],
+      "XI TSM": ["Alfin Ramadhanil","Edo Saputra","HERY ANGGEL PUTRA","Junaedi","MUH. ALI WARDANA","Marsel","Muh Sayful Ahya","Muh. Alfi Nur Jamal","Muh. Haikal","Muh. Syarif","Muhammad Hilmi","Muhammad Israq","Rahmat Dani","Riski","Rudi","Sahrul","Sulfikar","WANDY SAPUTRA"]
+    };
     const KO_KEYS = ["m1", "m2", "m3", "m4", "m5", "m6"];
     const MATCH_LABEL = {
       m1: "Penyisihan 1", m2: "Penyisihan 2",
@@ -831,11 +927,13 @@
         otherDefs,
         others,
         otherScores,
+        registrations: [],
         logs: []
       };
     }
 
     function ensureOtherScores(st) {
+      if (!Array.isArray(st.registrations)) st.registrations = [];
       if (!Array.isArray(st.otherDefs) || !st.otherDefs.length) {
         st.otherDefs = DEFAULT_OTHER_EVENTS.map(e => ({ ...e }));
       } else {
@@ -2067,6 +2165,212 @@
       if (isSuperAdmin) renderLogs();
     }
 
+    /* ================= PENDAFTARAN & EXPORT EXCEL ================= */
+    function allLombaTitles() {
+      ensureOtherScores(appState);
+      return [...SPORTS.map(s => s.title), ...appState.otherDefs.map(e => e.title)];
+    }
+
+    function updateSiswaDatalist() {
+      const kelas = document.getElementById("reg-kelas").value;
+      const dl = document.getElementById("siswa-datalist");
+      if (!dl) return;
+      let list = [];
+      if (STUDENTS_BY_CLASS[kelas]) {
+        list = STUDENTS_BY_CLASS[kelas];
+      } else if (kelas === "Kelas X") {
+        list = [...STUDENTS_BY_CLASS["X DKV"], ...STUDENTS_BY_CLASS["X TKJ"], ...STUDENTS_BY_CLASS["X TSM"]].sort();
+      } else if (kelas === "Kelas XI") {
+        list = [...STUDENTS_BY_CLASS["XI DKV"], ...STUDENTS_BY_CLASS["XI TKJ"], ...STUDENTS_BY_CLASS["XI TSM"]].sort();
+      }
+      dl.innerHTML = list.map(n => `<option value="${esc(n)}"></option>`).join("");
+    }
+
+    async function submitRegistration() {
+      const lomba = document.getElementById("reg-lomba").value;
+      const kelas = document.getElementById("reg-kelas").value;
+      const nama = document.getElementById("reg-nama").value.trim();
+      const catatan = document.getElementById("reg-catatan").value.trim();
+      if (!lomba || !kelas || !nama) {
+        alert("Lomba, kelas, dan nama peserta wajib diisi.");
+        return;
+      }
+
+      const rec = {
+        id: "reg_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        lomba, kelas, nama, catatan,
+        time: formatNow()
+      };
+
+      if (cloudEnabled) {
+        try {
+          const payload = JSON.parse(JSON.stringify(appState));
+          delete payload.pin; delete payload.superPin; delete payload.logs;
+          const res = await fetch("/api/state", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action: "register", registration: rec, state: payload })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            alert((data && data.error) || "Gagal menyimpan pendaftaran ke server.");
+            return;
+          }
+          if (data.state) applyServerState(data.state);
+        } catch (e) {
+          alert("Koneksi ke server gagal. Coba lagi.");
+          return;
+        }
+      } else {
+        ensureOtherScores(appState);
+        appState.registrations.unshift(rec);
+        saveState();
+      }
+
+      document.getElementById("reg-nama").value = "";
+      document.getElementById("reg-catatan").value = "";
+      renderDaftar();
+      alert(`Berhasil mendaftarkan ${nama} (${kelas}) pada ${lomba}.`);
+    }
+
+    function deleteRegistration(id) {
+      if (!isPanitia) return;
+      ensureOtherScores(appState);
+      const rec = appState.registrations.find(r => r.id === id);
+      if (!confirm(`Hapus pendaftaran "${rec ? rec.nama : id}"?`)) return;
+      appState.registrations = appState.registrations.filter(r => r.id !== id);
+      addLog(`Hapus pendaftaran ${rec ? rec.nama + " (" + rec.lomba + ")" : id}`);
+      renderDaftar();
+    }
+
+    function renderDaftar() {
+      ensureOtherScores(appState);
+      const titles = allLombaTitles();
+      const sel = document.getElementById("reg-lomba");
+      const fil = document.getElementById("reg-filter-lomba");
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = titles.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+        if (prev && titles.includes(prev)) sel.value = prev;
+      }
+      if (fil) {
+        const prevF = fil.value || "all";
+        fil.innerHTML = `<option value="all">Semua Lomba</option>` + titles.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+        if (prevF === "all" || titles.includes(prevF)) fil.value = prevF;
+      }
+      updateSiswaDatalist();
+      renderDaftarList();
+    }
+
+    function renderDaftarList() {
+      ensureOtherScores(appState);
+      const box = document.getElementById("reg-list");
+      const cnt = document.getElementById("reg-count");
+      if (!box) return;
+      const fLomba = (document.getElementById("reg-filter-lomba") || {}).value || "all";
+      const fKelas = (document.getElementById("reg-filter-kelas") || {}).value || "all";
+      const list = appState.registrations.filter(r =>
+        (fLomba === "all" || r.lomba === fLomba) &&
+        (fKelas === "all" || r.kelas === fKelas)
+      );
+      if (cnt) cnt.textContent = list.length;
+      if (!list.length) {
+        box.innerHTML = `<div class="muted" style="padding:10px 2px;">Belum ada peserta terdaftar untuk filter ini.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="reg-item">
+          <div>
+            <div class="reg-name">${esc(r.nama)} <span style="color:var(--primary); font-size:12px;">(${esc(r.kelas)})</span></div>
+            <div class="reg-meta">${esc(r.lomba)}${r.catatan ? " • " + esc(r.catatan) : ""}${r.time ? " • " + esc(r.time) : ""}</div>
+          </div>
+          ${isPanitia ? `<button class="btn btn-danger btn-sm no-print" onclick="deleteRegistration('${esc(r.id)}')" title="Hapus">🗑️</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function downloadExcelHtml(filename, sheetTitle, headers, rows) {
+      const ths = headers.map(h => `<th style="background:#1e3a8a;color:#ffffff;font-weight:bold;padding:8px;border:1px solid #cbd5e1;">${esc(h)}</th>`).join("");
+      const trs = rows.map(r =>
+        `<tr>${r.map(c => `<td style="padding:6px 8px;border:1px solid #cbd5e1;vertical-align:top;">${esc(c)}</td>`).join("")}</tr>`
+      ).join("");
+      const html = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:11pt;}</style></head>
+<body>
+  <table>
+    <tr><td colspan="${headers.length}" style="font-size:14pt;font-weight:bold;padding:10px 6px;">${esc(sheetTitle)}</td></tr>
+    <tr><td colspan="${headers.length}" style="font-size:10pt;color:#475569;padding:0 6px 10px;">SMKN 7 JENEPONTO • 7–11 Desember 2026</td></tr>
+    <tr>${ths}</tr>
+    ${trs}
+  </table>
+</body></html>`;
+      const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportWinnersExcel() {
+      ensureOtherScores(appState);
+      const rows = [];
+      let no = 1;
+      const regsFor = (title) => appState.registrations
+        .filter(r => r.lomba.toLowerCase() === title.toLowerCase())
+        .map(r => `${r.nama} (${r.kelas})`)
+        .join("; ");
+
+      SPORTS.forEach(def => {
+        const { podium } = computeSport(def.id);
+        rows.push([
+          no++,
+          def.title,
+          "Olahraga",
+          podium[0] || "-",
+          podium[1] || "-",
+          def.type === "ko" ? (podium[2] || "-") : "-",
+          regsFor(def.title) || "-"
+        ]);
+      });
+
+      appState.otherDefs.forEach(ev => {
+        const d = appState.others[ev.id] || { j1: "", j2: "", j3: "" };
+        rows.push([
+          no++,
+          ev.title,
+          "Seni / Keagamaan / Hiburan",
+          d.j1 || "-",
+          d.j2 || "-",
+          d.j3 || "-",
+          regsFor(ev.title) || "-"
+        ]);
+      });
+
+      downloadExcelHtml(
+        "Pemenang-PORSENI-SMKN7-2026.xls",
+        "DAFTAR PEMENANG PORSENI SMKN 7 JENEPONTO 2026",
+        ["No", "Cabang Lomba", "Kategori", "Juara 1", "Juara 2", "Juara 3", "Peserta Terdaftar"],
+        rows
+      );
+    }
+
+    function exportParticipantsExcel() {
+      ensureOtherScores(appState);
+      const rows = appState.registrations.map((r, i) => [
+        i + 1, r.lomba, r.kelas, r.nama, r.catatan || "-", r.time || "-"
+      ]);
+      if (!rows.length) {
+        alert("Belum ada peserta yang terdaftar.");
+        return;
+      }
+      downloadExcelHtml(
+        "Peserta-PORSENI-SMKN7-2026.xls",
+        "DAFTAR PESERTA PORSENI SMKN 7 JENEPONTO 2026",
+        ["No", "Lomba", "Kelas", "Nama Peserta / Tim", "Anggota / Catatan", "Waktu Daftar"],
+        rows
+      );
+    }
+
     function renderAll() {
       document.getElementById("admin-strip").classList.toggle("hidden", !isPanitia);
       const syncTag = cloudEnabled ? " • ☁️ Online" : " • 💾 Lokal";
@@ -2076,6 +2380,7 @@
       renderHome();
       renderJadwal();
       renderBagan();
+      renderDaftar();
       renderJuara();
       renderLainnya();
     }
