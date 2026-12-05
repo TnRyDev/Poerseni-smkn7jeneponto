@@ -779,7 +779,7 @@
       { id: "sambung_siswa", title: "Sambung Lagu (Siswa)", perClass: true },
       { id: "sambung_guru", title: "Sambung Lagu (Guru)", perClass: false },
       { id: "paku", title: "Masukkan Paku ke Botol", perClass: true },
-      { id: "jalansantai", title: "Jalan Santai (Doorprize)", perClass: false }
+      { id: "jalansantai", title: "Jalan Santai", perClass: false }
     ];
 
     const STATUS = {
@@ -838,6 +838,10 @@
     function ensureOtherScores(st) {
       if (!Array.isArray(st.otherDefs) || !st.otherDefs.length) {
         st.otherDefs = DEFAULT_OTHER_EVENTS.map(e => ({ ...e }));
+      } else {
+        st.otherDefs.forEach(e => {
+          if (e.id === "jalansantai" && e.title === "Jalan Santai (Doorprize)") e.title = "Jalan Santai";
+        });
       }
       // Migrasi otomatis bila data lama masih menggabungkan Sambung Lagu (Guru & Siswa)
       if (Array.isArray(st.events)) {
