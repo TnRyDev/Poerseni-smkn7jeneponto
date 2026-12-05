@@ -468,6 +468,36 @@
     .log-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
     .log-actor { font-weight: 800; color: var(--primary); }
     .log-actor.super { color: #b45309; }
+    .lomba-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .lomba-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .lomba-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .lomba-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .add-lomba-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .add-lomba-box .span2 { grid-column: span 2; }
+    .sch-highlight { background: #fef9c3; border-radius: 8px; transition: background 1.2s ease; }
 
     /* ===== Modal ===== */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
@@ -617,6 +647,26 @@
       </div>
 
       <div class="card">
+        <h2>🏅 Daftar Lomba</h2>
+        <p class="muted">Ketuk nama lomba untuk langsung melihat jadwalnya.</p>
+        <div id="lomba-list" class="lomba-list"></div>
+        <div id="add-lomba-box" class="add-lomba-box hidden no-print">
+          <div class="span2" style="font-size:12px; font-weight:800; color:var(--primary);">➕ Tambah Lomba Baru</div>
+          <input class="span2" type="text" id="new-lomba-name" placeholder="Nama lomba baru (mis. Puisi / Catur)" />
+          <select id="new-lomba-day">
+            <option value="senin">Senin, 7 Des</option>
+            <option value="selasa">Selasa, 8 Des</option>
+            <option value="rabu">Rabu, 9 Des</option>
+            <option value="kamis">Kamis, 10 Des</option>
+            <option value="jumat">Jumat, 11 Des</option>
+          </select>
+          <input type="text" id="new-lomba-time" value="10.00 – 11.00" placeholder="Jam (mis. 10.00 – 11.00)" />
+          <input class="span2" type="text" id="new-lomba-detail" placeholder="Lokasi / keterangan (opsional)" />
+          <button class="btn btn-primary btn-sm span2" style="justify-content:center;" onclick="addLomba()">➕ Tambah ke Jadwal &amp; Juara</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>👥 Peserta (Kelas X &amp; XI)</h2>
         <p class="muted">Kelas XII tidak ikut • 119 siswa dari 6 rombel</p>
         <div class="rombel-grid">
@@ -715,19 +765,21 @@
       { day: "kamis", time: "10.30 – 12.00", name: "Lomba Tari", detail: "Panggung / Aula" },
       { day: "kamis", time: "12.45 – 14.30", name: "Nyanyi Solo", detail: "Panggung / Aula" },
       { day: "kamis", time: "15.30 – 17.00", name: "Cadangan Bola Mini (jika hujan)", detail: "Lapangan Bola" },
-      { day: "jumat", time: "08.00 – 09.45", name: "Sambung Lagu (Guru & Siswa)", detail: "Panggung / Aula" },
+      { day: "jumat", time: "08.00 – 09.00", name: "Sambung Lagu (Siswa)", detail: "Panggung / Aula" },
+      { day: "jumat", time: "09.00 – 10.00", name: "Sambung Lagu (Guru)", detail: "Panggung / Aula" },
       { day: "jumat", time: "10.15 – 11.15", name: "Penutupan & Pembagian Hadiah", detail: "Panggung / Aula" }
     ];
 
-    const OTHER_EVENTS = [
-      { id: "adzan", title: "Lomba Adzan" },
-      { id: "hafalan", title: "Hafalan Juz" },
-      { id: "sholat", title: "Praktek Sholat" },
-      { id: "tari", title: "Lomba Tari" },
-      { id: "nyanyi", title: "Nyanyi Solo" },
-      { id: "sambung", title: "Sambung Lagu (Guru & Siswa)" },
-      { id: "paku", title: "Masukkan Paku ke Botol" },
-      { id: "jalansantai", title: "Jalan Santai (Doorprize)" }
+    const DEFAULT_OTHER_EVENTS = [
+      { id: "adzan", title: "Lomba Adzan", perClass: true },
+      { id: "hafalan", title: "Hafalan Juz", perClass: true },
+      { id: "sholat", title: "Praktek Sholat", perClass: true },
+      { id: "tari", title: "Lomba Tari", perClass: true },
+      { id: "nyanyi", title: "Nyanyi Solo", perClass: true },
+      { id: "sambung_siswa", title: "Sambung Lagu (Siswa)", perClass: true },
+      { id: "sambung_guru", title: "Sambung Lagu (Guru)", perClass: false },
+      { id: "paku", title: "Masukkan Paku ke Botol", perClass: true },
+      { id: "jalansantai", title: "Jalan Santai (Doorprize)", perClass: false }
     ];
 
     const STATUS = {
@@ -761,9 +813,10 @@
     function createInitialState() {
       const sports = {};
       SPORTS.forEach(def => { sports[def.id] = initSport(def); });
+      const otherDefs = DEFAULT_OTHER_EVENTS.map(e => ({ ...e }));
       const others = {};
       const otherScores = {};
-      OTHER_EVENTS.forEach(e => {
+      otherDefs.forEach(e => {
         others[e.id] = { j1: "", j2: "", j3: "" };
         otherScores[e.id] = {};
         SIX.forEach(cls => { otherScores[e.id][cls] = { nama: "", nilai: "" }; });
@@ -775,6 +828,7 @@
         announcement: "Selamat mengikuti PORSENI SMKN 7 Jeneponto 2026. Seluruh tim harap hadir 10 menit sebelum jadwal tanding.",
         events: DEFAULT_EVENTS.map((e, i) => ({ id: i + 1, status: "belum", ...e })),
         sports,
+        otherDefs,
         others,
         otherScores,
         logs: []
@@ -782,8 +836,25 @@
     }
 
     function ensureOtherScores(st) {
+      if (!Array.isArray(st.otherDefs) || !st.otherDefs.length) {
+        st.otherDefs = DEFAULT_OTHER_EVENTS.map(e => ({ ...e }));
+      }
+      // Migrasi otomatis bila data lama masih menggabungkan Sambung Lagu (Guru & Siswa)
+      if (Array.isArray(st.events)) {
+        const oldIdx = st.events.findIndex(e => e.name === "Sambung Lagu (Guru & Siswa)");
+        if (oldIdx !== -1) {
+          const oldEv = st.events[oldIdx];
+          const maxId = st.events.reduce((mx, e) => Math.max(mx, e.id || 0), 0);
+          st.events.splice(oldIdx, 1,
+            { id: oldEv.id, day: oldEv.day, time: "08.00 – 09.00", name: "Sambung Lagu (Siswa)", detail: oldEv.detail || "Panggung / Aula", status: oldEv.status || "belum" },
+            { id: maxId + 1, day: oldEv.day, time: "09.00 – 10.00", name: "Sambung Lagu (Guru)", detail: oldEv.detail || "Panggung / Aula", status: oldEv.status || "belum" }
+          );
+        }
+      }
+      if (!st.others) st.others = {};
       if (!st.otherScores) st.otherScores = {};
-      OTHER_EVENTS.forEach(e => {
+      st.otherDefs.forEach(e => {
+        if (!st.others[e.id]) st.others[e.id] = { j1: "", j2: "", j3: "" };
         if (!st.otherScores[e.id]) st.otherScores[e.id] = {};
         SIX.forEach(cls => {
           if (!st.otherScores[e.id][cls]) st.otherScores[e.id][cls] = { nama: "", nilai: "" };
@@ -1324,7 +1395,7 @@
               `;
             }
             return `
-              <div class="sch">
+              <div class="sch" data-lomba="${esc(def.title.toLowerCase())}">
                 <div class="sch-top">
                   <span class="sch-time">${esc(m.time)}</span>
                   <span class="status ${st.cls}">${st.label}</span>
@@ -1338,7 +1409,7 @@
           const st = STATUS[e.status] || STATUS.belum;
           if (isPanitia) {
             return `
-              <div class="sch-edit">
+              <div class="sch-edit" data-lomba="${esc(e.name.toLowerCase())}">
                 <select onchange="updateEvent(${e.id}, 'day', this.value)">
                   ${DAYS.map(x => `<option value="${x.day}" ${x.day === e.day ? "selected" : ""}>${x.label}, ${x.chip.split(" ")[1]} Des</option>`).join("")}
                 </select>
@@ -1353,7 +1424,7 @@
             `;
           }
           return `
-            <div class="sch">
+            <div class="sch" data-lomba="${esc(e.name.toLowerCase())}">
               <div class="sch-top">
                 <span class="sch-time">${esc(e.time)}</span>
                 <span class="status ${st.cls}">${st.label}</span>
@@ -1563,14 +1634,14 @@
       if (top3.length) {
         appState.others[evId] = { j1: top3[0] || "", j2: top3[1] || "", j3: top3[2] || "" };
       }
-      const ev = OTHER_EVENTS.find(e => e.id === evId);
+      const ev = appState.otherDefs.find(e => e.id === evId);
       addLog(`Isi ${field} ${ev ? ev.title : evId} (${cls}): "${clean || "-"}"`);
       renderJuara();
     }
 
     function updateOther(id, rank, val) {
       if (!isPanitia) return;
-      const ev = OTHER_EVENTS.find(e => e.id === id);
+      const ev = appState.otherDefs.find(e => e.id === id);
       const clean = val.trim();
       appState.others[id][rank] = clean;
       const rLabel = { j1: "Juara 1", j2: "Juara 2", j3: "Juara 3" }[rank] || rank;
@@ -1599,13 +1670,13 @@
         `;
       }).join("");
 
-      document.getElementById("juara-other").innerHTML = OTHER_EVENTS.map(ev => {
+      document.getElementById("juara-other").innerHTML = appState.otherDefs.map(ev => {
         const data = appState.others[ev.id] || { j1: "", j2: "", j3: "" };
         const scoreMap = appState.otherScores[ev.id] || {};
         if (isPanitia) {
           const inp = (medal, rank) => `
             <div class="jline"><span class="medal">${medal}</span>
-              <input type="text" placeholder="Otomatis dari nilai / isi manual" value="${esc(data[rank])}" onchange="updateOther('${ev.id}', '${rank}', this.value)" />
+              <input type="text" placeholder="${ev.perClass !== false ? "Otomatis dari nilai / isi manual" : "Nama pemenang"}" value="${esc(data[rank])}" onchange="updateOther('${ev.id}', '${rank}', this.value)" />
             </div>
           `;
           const scoreRows = SIX.map(cls => {
@@ -1618,14 +1689,21 @@
               </div>
             `;
           }).join("");
+          const delBtn = ev.custom ? `<button class="btn btn-danger btn-sm" style="padding:2px 7px;" onclick="deleteLomba('${ev.id}')" title="Hapus lomba">🗑️</button>` : "";
+          const nilaiHtml = ev.perClass !== false ? `
+            <details class="nilai-details" open>
+              <summary>📝 Input Nilai per Kelas (Otomatis Urut Juara)</summary>
+              <div class="nilai-grid">${scoreRows}</div>
+            </details>
+          ` : "";
           return `
             <div class="jcard">
-              <h3>${esc(ev.title)}</h3>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <h3 style="margin-bottom:0;">${esc(ev.title)}</h3>
+                ${delBtn}
+              </div>
               ${inp("🥇", "j1")}${inp("🥈", "j2")}${inp("🥉", "j3")}
-              <details class="nilai-details" open>
-                <summary>📝 Input Nilai per Kelas (Otomatis Urut Juara)</summary>
-                <div class="nilai-grid">${scoreRows}</div>
-              </details>
+              ${nilaiHtml}
             </div>
           `;
         }
@@ -1884,14 +1962,104 @@
       e.target.value = "";
     }
 
+    function goToLombaJadwal(day, title) {
+      jadwalFilter = day || "all";
+      setPage("jadwal");
+      renderJadwal();
+      setTimeout(() => {
+        const needle = String(title || "").toLowerCase().replace(/\s*\(doorprize\)/i, "").trim();
+        const rows = Array.from(document.querySelectorAll("#jadwal-list [data-lomba]"));
+        const match = rows.find(r => (r.dataset.lomba || "").includes(needle));
+        if (match) {
+          match.scrollIntoView({ behavior: "smooth", block: "center" });
+          match.classList.add("sch-highlight");
+          setTimeout(() => match.classList.remove("sch-highlight"), 1600);
+        }
+      }, 80);
+    }
+
+    function addLomba() {
+      if (!isPanitia) return;
+      const name = document.getElementById("new-lomba-name").value.trim();
+      const day = document.getElementById("new-lomba-day").value;
+      const time = document.getElementById("new-lomba-time").value.trim() || "10.00 – 11.00";
+      const detail = document.getElementById("new-lomba-detail").value.trim();
+      if (!name) { alert("Nama lomba wajib diisi."); return; }
+
+      ensureOtherScores(appState);
+      const id = "custom_" + Date.now();
+      appState.otherDefs.push({ id, title: name, perClass: true, custom: true });
+      appState.others[id] = { j1: "", j2: "", j3: "" };
+      appState.otherScores[id] = {};
+      SIX.forEach(cls => { appState.otherScores[id][cls] = { nama: "", nilai: "" }; });
+
+      const maxEvId = appState.events.reduce((mx, e) => Math.max(mx, e.id || 0), 0);
+      appState.events.push({ id: maxEvId + 1, day, time, name, detail, status: "belum" });
+
+      document.getElementById("new-lomba-name").value = "";
+      document.getElementById("new-lomba-detail").value = "";
+      addLog(`Tambah lomba baru: ${name} (${dayInfo(day).label}, ${time})`);
+      renderAll();
+      alert(`Lomba "${name}" berhasil ditambahkan ke Daftar Lomba, Jadwal, dan Juara.`);
+    }
+
+    function deleteLomba(id) {
+      if (!isPanitia) return;
+      const ev = (appState.otherDefs || []).find(e => e.id === id);
+      if (!ev || !ev.custom) return;
+      if (!confirm(`Hapus lomba "${ev.title}" dari Daftar Lomba, Jadwal, dan Juara?`)) return;
+      appState.otherDefs = appState.otherDefs.filter(e => e.id !== id);
+      delete appState.others[id];
+      delete appState.otherScores[id];
+      appState.events = appState.events.filter(e => e.name !== ev.title);
+      addLog(`Hapus lomba tambahan: ${ev.title}`);
+      renderAll();
+    }
+
+    function renderLombaList() {
+      ensureOtherScores(appState);
+      const box = document.getElementById("lomba-list");
+      if (!box) return;
+      const matches = allMatches();
+      const items = [];
+
+      SPORTS.forEach(def => {
+        const spMatches = matches.filter(x => x.def.id === def.id);
+        const days = [...new Set(spMatches.map(x => dayInfo(x.m.day).label))];
+        const firstDay = spMatches.length ? spMatches[0].m.day : "all";
+        items.push({
+          title: def.title,
+          meta: days.length > 1 ? `${days[0]}–${days[days.length - 1]}` : (days[0] || "Jadwal"),
+          day: days.length > 1 ? "all" : firstDay
+        });
+      });
+
+      appState.otherDefs.forEach(ev => {
+        const needle = ev.title.toLowerCase().replace(/\s*\(doorprize\)/i, "").trim();
+        const found = appState.events.find(e => e.name.toLowerCase().includes(needle));
+        const day = found ? found.day : "all";
+        const meta = found ? `${dayInfo(found.day).chip} • ${found.time.split("–")[0].trim()}` : "Lihat jadwal";
+        items.push({ title: ev.title, meta, day });
+      });
+
+      box.innerHTML = items.map(it => `
+        <button class="lomba-btn" onclick="goToLombaJadwal('${it.day}', '${esc(it.title)}')">
+          <span>${esc(it.title)}</span>
+          <span class="lomba-meta">${esc(it.meta)} ›</span>
+        </button>
+      `).join("");
+    }
+
     function renderLainnya() {
       document.getElementById("panitia-login-card").classList.toggle("hidden", isPanitia);
       document.getElementById("panitia-tools").classList.toggle("hidden", !isPanitia);
       document.getElementById("super-admin-section").classList.toggle("hidden", !isSuperAdmin);
+      document.getElementById("add-lomba-box").classList.toggle("hidden", !isPanitia);
       document.getElementById("panitia-tools-title").textContent = isSuperAdmin
         ? "👑 Pengaturan Super Admin"
         : "⚙️ Pengaturan Panitia";
       document.getElementById("input-announce").value = appState.announcement || "";
+      renderLombaList();
       if (isSuperAdmin) renderLogs();
     }
 
