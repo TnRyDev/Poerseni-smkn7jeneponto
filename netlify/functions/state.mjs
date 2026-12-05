@@ -45,8 +45,46 @@ export default async (req) => {
     }
 
     const body = await req.json();
-    const { action, pin, actor, state: incoming, logAction, newPin, newSuperPin } = body || {};
+    const { action, pin, actor, state: incoming, logAction, newPin, newSuperPin, registration } = body || {};
     const stored = await store.get(STATE_KEY, { type: "json" });
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    // WITA = UTC+8
+    const wita = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    const timeStr = `${pad(wita.getUTCDate())}/${pad(wita.getUTCMonth() + 1)} ${pad(wita.getUTCHours())}:${pad(wita.getUTCMinutes())}:${pad(wita.getUTCSeconds())}`;
+
+    // Pendaftaran peserta terbuka untuk umum tanpa PIN (hanya menambah ke registrations)
+    if (action === "register") {
+      if (!registration || !registration.lomba || !registration.kelas || !registration.nama) {
+        return json({ ok: false, error: "Lomba, kelas, dan nama peserta wajib diisi." }, 400);
+      }
+      const next = stored ? { ...stored } : (incoming && incoming.sports ? { ...incoming } : { v: 4, events: [], sports: {}, others: {} });
+      next.pin = (stored && stored.pin) || DEFAULT_PIN;
+      next.superPin = (stored && stored.superPin) || DEFAULT_SUPER_PIN;
+      if (!Array.isArray(next.registrations)) next.registrations = [];
+      const rec = {
+        id: "reg_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        lomba: String(registration.lomba).trim().slice(0, 80),
+        kelas: String(registration.kelas).trim().slice(0, 30),
+        nama: String(registration.nama).trim().slice(0, 120),
+        catatan: String(registration.catatan || "").trim().slice(0, 120),
+        time: timeStr
+      };
+      next.registrations.unshift(rec);
+      const logs = Array.isArray(next.logs) ? [...next.logs] : [];
+      logs.unshift({
+        time: timeStr,
+        actor: rec.nama,
+        role: "Pendaftar",
+        action: `Mendaftar ${rec.lomba} (${rec.kelas})`
+      });
+      if (logs.length > 200) logs.length = 200;
+      next.logs = logs;
+      await store.setJSON(STATE_KEY, next);
+      return json({ ok: true, registration: rec, state: stripPrivate(next) });
+    }
+
     const role = resolveRole(pin, stored);
 
     if (!role) {
@@ -54,11 +92,6 @@ export default async (req) => {
     }
 
     const actorName = String(actor || (role === "super" ? "Super Admin" : "Panitia")).trim();
-    const now = new Date();
-    const pad = n => String(n).padStart(2, "0");
-    // WITA = UTC+8
-    const wita = new Date(now.getTime() + 8 * 60 * 60 * 1000);
-    const timeStr = `${pad(wita.getUTCDate())}/${pad(wita.getUTCMonth() + 1)} ${pad(wita.getUTCHours())}:${pad(wita.getUTCMinutes())}:${pad(wita.getUTCSeconds())}`;
 
     const appendLog = (base, text) => {
       const logs = Array.isArray(base.logs) ? [...base.logs] : [];
