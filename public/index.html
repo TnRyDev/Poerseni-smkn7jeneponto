@@ -340,6 +340,10 @@
     /* ===== Jadwal ===== */
     .day-group { margin-bottom: 14px; }
     .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 13px;
       font-weight: 800;
       color: var(--primary);
@@ -351,7 +355,20 @@
     .sch { padding: 9px 2px; border-bottom: 1px solid var(--border); }
     .sch:last-child { border-bottom: none; }
     .sch-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .sch-top-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .sch-time { font-weight: 800; font-size: 12px; color: var(--primary); white-space: nowrap; }
+    .sch-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .sch-tag.sport { background: #dbeafe; color: #1d4ed8; }
+    .sch-tag.lomba { background: #fef3c7; color: #b45309; }
+    .sch-tag.acara { background: #f1f5f9; color: #475569; }
     .sch-top .status { font-size: 10.5px; padding: 2px 7px; }
     .sch-name { font-weight: 700; font-size: 14px; line-height: 1.3; }
     .sch-vs { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
@@ -359,16 +376,37 @@
 
     .sch-edit {
       display: grid;
-      grid-template-columns: 24px 130px 115px 1fr 1fr 135px 40px;
+      grid-template-columns: 32px 130px 115px 1fr 1fr 135px 40px;
       gap: 6px;
       padding: 8px 4px;
       border-bottom: 1px solid var(--border);
       align-items: center;
       border-radius: 8px;
+      transition: background 0.12s ease;
     }
     .sch-edit[draggable="true"] { cursor: grab; }
     .sch-edit.dragging { opacity: 0.45; }
-    .drag-handle { font-size: 16px; color: #94a3b8; text-align: center; user-select: none; cursor: grab; }
+    .sch-edit.drop-before {
+      border-top: 3px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .sch-order-ctrl { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .drag-handle { font-size: 14px; color: #94a3b8; text-align: center; user-select: none; cursor: grab; line-height: 1; }
+    .ord-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 4px;
+      width: 24px;
+      height: 18px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .ord-btn:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary); }
+    .ord-btn:disabled { opacity: 0.28; cursor: default; }
     .day-group.drop-over {
       outline: 2px dashed var(--primary);
       background: var(--primary-soft);
@@ -376,7 +414,7 @@
       padding: 4px;
     }
     @media (max-width: 820px) {
-      .sch-edit { grid-template-columns: 22px 1fr 1fr; }
+      .sch-edit { grid-template-columns: 30px 1fr 1fr; }
       .sch-edit .span2 { grid-column: span 2; }
     }
 
@@ -449,8 +487,10 @@
     .juara-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
     .jcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
     .jcard h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 8px; color: var(--primary); }
-    .jline { display: flex; align-items: center; gap: 8px; font-size: 13.5px; padding: 5px 0; }
-    .jline .medal { font-size: 18px; width: 22px; text-align: center; }
+    .jline { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; padding: 5px 0; }
+    .jline .medal { font-size: 18px; width: 22px; text-align: center; line-height: 1.2; }
+    .jline-body { flex: 1; min-width: 0; }
+    .jline-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 1px; line-height: 1.3; }
     .jline em { color: #94a3b8; font-size: 12.5px; }
     .section-label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 14px 2px 8px; }
 
@@ -1180,6 +1220,7 @@
         studentsByClass: cloneDefaultStudents(),
         teachers: [],
         teacherTeams: [],
+        scheduleOrder: {},
         logs: []
       };
     }
@@ -1238,11 +1279,12 @@
       }
       if (!Array.isArray(st.teachers)) st.teachers = [];
       if (!Array.isArray(st.teacherTeams)) st.teacherTeams = [];
+      if (!st.scheduleOrder || typeof st.scheduleOrder !== "object") st.scheduleOrder = {};
       if (!Array.isArray(st.sportDefs) || !st.sportDefs.length) {
         st.sportDefs = DEFAULT_SPORTS.map(s => JSON.parse(JSON.stringify(s)));
       } else {
         const tenisDef = st.sportDefs.find(s => s.id === "tenis");
-        if (tenisDef && tenisDef.title === "Tenis Meja") tenisDef.title = "Tenis Meja Putra";
+        if (tenisDef && tenisDef.title.trim().toLowerCase() === "tenis meja") tenisDef.title = "Tenis Meja Putra";
         if (!st.sportDefs.some(s => s.id === "tenis_putri")) {
           const tpDef = JSON.parse(JSON.stringify(DEFAULT_SPORTS.find(s => s.id === "tenis_putri")));
           const tIdx = st.sportDefs.findIndex(s => s.id === "tenis");
@@ -1719,9 +1761,8 @@
         ? matchHtml
         : `<div class="board-empty">Tidak ada pertandingan olahraga pada ${d.label}, ${d.date}.</div>`;
 
-      const events = appState.events
-        .filter(e => e.day === homeDay && !isEventHidden(e))
-        .sort((a, b) => timeToMin(a.time) - timeToMin(b.time));
+      const orderedHome = getOrderedDayItems(homeDay, allMatches());
+      const events = orderedHome.filter(it => it.kind === "event").map(it => it.e);
 
       document.getElementById("home-events").innerHTML = events.length ? `
         <div class="board-sub">Agenda Lainnya</div>
@@ -1783,16 +1824,108 @@
 
     let dragItem = null;
 
-    function onSchedDragStart(e, kind, id, key) {
+    function schedItemKey(it) {
+      return it.kind === "event" ? `event:${it.e.id}` : `match:${it.x.def.id}:${it.x.m.key}`;
+    }
+
+    function getOrderedDayItems(day, matches) {
+      ensureOtherScores(appState);
+      const items = [];
+      appState.events.filter(e => e.day === day && !isEventHidden(e)).forEach(e => items.push({ kind: "event", t: timeToMin(e.time), e }));
+      matches.filter(x => x.m.day === day).forEach(x => items.push({ kind: "match", t: timeToMin(x.m.time), x }));
+      items.sort((a, b) => a.t - b.t);
+
+      const saved = appState.scheduleOrder && Array.isArray(appState.scheduleOrder[day]) ? appState.scheduleOrder[day] : null;
+      if (!saved || !saved.length) return items;
+
+      const idxMap = new Map(saved.map((k, i) => [k, i]));
+      return items.sort((a, b) => {
+        const ia = idxMap.has(schedItemKey(a)) ? idxMap.get(schedItemKey(a)) : 99999;
+        const ib = idxMap.has(schedItemKey(b)) ? idxMap.get(schedItemKey(b)) : 99999;
+        if (ia !== ib) return ia - ib;
+        return a.t - b.t;
+      });
+    }
+
+    function schedCategoryBadge(it) {
+      if (it.kind === "match") return `<span class="sch-tag sport">🏅 Olahraga</span>`;
+      const nm = String(it.e.name || "").toLowerCase();
+      const isOtherLomba = getOthers().some(o => {
+        const t = o.title.toLowerCase();
+        return nm === t || nm.includes(t);
+      }) || /^lomba\b|sambung lagu|hafalan|praktek sholat|nyanyi solo|masukkan paku|jalan santai/.test(nm);
+      return isOtherLomba
+        ? `<span class="sch-tag lomba">🎭 Lomba</span>`
+        : `<span class="sch-tag acara">📌 Acara</span>`;
+    }
+
+    function clearDragIndicators() {
+      document.querySelectorAll(".day-group.drop-over").forEach(el => el.classList.remove("drop-over"));
+      document.querySelectorAll(".sch-edit.drop-before").forEach(el => el.classList.remove("drop-before"));
+    }
+
+    function onSchedDragStart(e, kind, id, key, day) {
       if (!isPanitia) return;
-      dragItem = { kind, id, key };
+      dragItem = { kind, id, key, day };
       e.currentTarget.classList.add("dragging");
       try { e.dataTransfer.setData("text/plain", JSON.stringify(dragItem)); } catch (err) {}
     }
 
     function onSchedDragEnd(e) {
       e.currentTarget.classList.remove("dragging");
-      document.querySelectorAll(".day-group.drop-over").forEach(el => el.classList.remove("drop-over"));
+      clearDragIndicators();
+    }
+
+    function onRowDragOver(e) {
+      if (!isPanitia || !dragItem) return;
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll(".sch-edit.drop-before").forEach(el => {
+        if (el !== e.currentTarget) el.classList.remove("drop-before");
+      });
+      e.currentTarget.classList.add("drop-before");
+    }
+
+    function onRowDragLeave(e) {
+      e.currentTarget.classList.remove("drop-before");
+    }
+
+    function onRowDrop(e, targetDay, targetKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      clearDragIndicators();
+      if (!isPanitia || !dragItem) return;
+      const item = dragItem;
+      dragItem = null;
+
+      ensureOtherScores(appState);
+      const dragKey = item.kind === "event" ? `event:${item.id}` : `match:${item.id}:${item.key}`;
+      if (dragKey === targetKey) return;
+
+      const oldDay = item.day;
+      if (oldDay !== targetDay) {
+        if (item.kind === "event") {
+          const ev = appState.events.find(x => x.id === item.id);
+          if (ev) ev.day = targetDay;
+        } else {
+          if (appState.sports[item.id] && appState.sports[item.id].times[item.key]) {
+            appState.sports[item.id].times[item.key].day = targetDay;
+          }
+        }
+        if (appState.scheduleOrder[oldDay]) {
+          appState.scheduleOrder[oldDay] = appState.scheduleOrder[oldDay].filter(k => k !== dragKey);
+        }
+      }
+
+      const orderedKeys = getOrderedDayItems(targetDay, allMatches()).map(schedItemKey).filter(k => k !== dragKey);
+      const tIdx = orderedKeys.indexOf(targetKey);
+      if (tIdx === -1) orderedKeys.push(dragKey);
+      else orderedKeys.splice(tIdx, 0, dragKey);
+
+      appState.scheduleOrder[targetDay] = orderedKeys;
+      addLog(`Atur susunan jadwal (${dayInfo(targetDay).label})`);
+      renderJadwal();
+      renderHome();
     }
 
     function onDayDragOver(e) {
@@ -1807,20 +1940,54 @@
 
     function onDayDrop(e, targetDay) {
       e.preventDefault();
-      e.currentTarget.classList.remove("drop-over");
+      clearDragIndicators();
       if (!isPanitia || !dragItem) return;
       const item = dragItem;
       dragItem = null;
-      if (item.kind === "event") {
-        updateEvent(item.id, "day", targetDay);
-      } else if (item.kind === "match") {
-        updateMatchTime(item.id, item.key, "day", targetDay);
+
+      ensureOtherScores(appState);
+      const dragKey = item.kind === "event" ? `event:${item.id}` : `match:${item.id}:${item.key}`;
+      if (item.day !== targetDay) {
+        if (appState.scheduleOrder[item.day]) {
+          appState.scheduleOrder[item.day] = appState.scheduleOrder[item.day].filter(k => k !== dragKey);
+        }
+        if (Array.isArray(appState.scheduleOrder[targetDay]) && appState.scheduleOrder[targetDay].length) {
+          appState.scheduleOrder[targetDay] = appState.scheduleOrder[targetDay].filter(k => k !== dragKey).concat(dragKey);
+        }
+        if (item.kind === "event") {
+          updateEvent(item.id, "day", targetDay);
+        } else if (item.kind === "match") {
+          updateMatchTime(item.id, item.key, "day", targetDay);
+        }
       }
+    }
+
+    function moveSchedItem(day, itemKey, delta) {
+      if (!isPanitia) return;
+      ensureOtherScores(appState);
+      const keys = getOrderedDayItems(day, allMatches()).map(schedItemKey);
+      const idx = keys.indexOf(itemKey);
+      const nextIdx = idx + delta;
+      if (idx === -1 || nextIdx < 0 || nextIdx >= keys.length) return;
+      [keys[idx], keys[nextIdx]] = [keys[nextIdx], keys[idx]];
+      appState.scheduleOrder[day] = keys;
+      addLog(`Geser urutan jadwal (${dayInfo(day).label})`);
+      renderJadwal();
+      renderHome();
+    }
+
+    function resetDayOrder(day) {
+      if (!isPanitia) return;
+      ensureOtherScores(appState);
+      delete appState.scheduleOrder[day];
+      addLog(`Urutkan jadwal ${dayInfo(day).label} sesuai jam`);
+      renderJadwal();
+      renderHome();
     }
 
     function renderJadwal() {
       document.getElementById("jadwal-sub").textContent = isPanitia
-        ? "Mode Panitia: geser (drag & drop) baris ke hari lain, atau ubah hari/jam/status langsung di sini."
+        ? "Mode Panitia: geser (drag & drop) atau pakai tombol ↑↓ untuk atur urutan di dalam hari maupun pindah hari."
         : "Senin–Jumat, 7–11 Desember 2026";
 
       document.getElementById("jadwal-chips").innerHTML =
@@ -1833,12 +2000,19 @@
       const days = jadwalFilter === "all" ? DAYS : DAYS.filter(d => d.day === jadwalFilter);
 
       document.getElementById("jadwal-list").innerHTML = days.map(d => {
-        const items = [];
-        appState.events.filter(e => e.day === d.day && !isEventHidden(e)).forEach(e => items.push({ kind: "event", t: timeToMin(e.time), e }));
-        matches.filter(x => x.m.day === d.day).forEach(x => items.push({ kind: "match", t: timeToMin(x.m.time), x }));
-        items.sort((a, b) => a.t - b.t);
+        const items = getOrderedDayItems(d.day, matches);
+        const hasCustomOrder = appState.scheduleOrder && Array.isArray(appState.scheduleOrder[d.day]) && appState.scheduleOrder[d.day].length > 0;
 
-        const rows = items.map(it => {
+        const rows = items.map((it, idx) => {
+          const itemKey = schedItemKey(it);
+          const badge = schedCategoryBadge(it);
+          const orderCtrl = `
+            <div class="sch-order-ctrl">
+              <button type="button" class="ord-btn" onclick="moveSchedItem('${d.day}','${esc(itemKey)}',-1)" ${idx === 0 ? "disabled" : ""} title="Geser naik">↑</button>
+              <span class="drag-handle" title="Seret untuk pindah urutan / hari">⋮⋮</span>
+              <button type="button" class="ord-btn" onclick="moveSchedItem('${d.day}','${esc(itemKey)}',1)" ${idx === items.length - 1 ? "disabled" : ""} title="Geser turun">↓</button>
+            </div>
+          `;
           if (it.kind === "match") {
             const { def, m } = it.x;
             const a = m.teams[0] || m.tbd[0];
@@ -1846,14 +2020,14 @@
             const st = m.winner ? STATUS.selesai : STATUS.belum;
             if (isPanitia) {
               return `
-                <div class="sch-edit" draggable="true" ondragstart="onSchedDragStart(event,'match','${def.id}','${m.key}')" ondragend="onSchedDragEnd(event)">
-                  <span class="drag-handle" title="Geser ke hari lain">⋮⋮</span>
+                <div class="sch-edit" draggable="true" data-lomba="${esc(def.title.toLowerCase())}" ondragstart="onSchedDragStart(event,'match','${def.id}','${m.key}','${d.day}')" ondragend="onSchedDragEnd(event)" ondragover="onRowDragOver(event)" ondragleave="onRowDragLeave(event)" ondrop="onRowDrop(event,'${d.day}','${esc(itemKey)}')">
+                  ${orderCtrl}
                   <select onchange="updateMatchTime('${def.id}', '${m.key}', 'day', this.value)">
                     ${DAYS.map(x => `<option value="${x.day}" ${x.day === m.day ? "selected" : ""}>${x.label}, ${x.chip.split(" ")[1]} Des</option>`).join("")}
                   </select>
                   <input type="text" value="${esc(m.time)}" onchange="updateMatchTime('${def.id}', '${m.key}', 'time', this.value)" />
                   <div class="span2">
-                    <div class="sch-name">${esc(def.title)} — ${esc(m.label)}</div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${badge}<span class="sch-name">${esc(def.title)} — ${esc(m.label)}</span></div>
                     <div class="sch-vs">${esc(a)} vs ${esc(b)}</div>
                   </div>
                   <span class="status ${st.cls}">${st.label}</span>
@@ -1864,7 +2038,7 @@
             return `
               <div class="sch" data-lomba="${esc(def.title.toLowerCase())}">
                 <div class="sch-top">
-                  <span class="sch-time">${esc(m.time)}</span>
+                  <div class="sch-top-left"><span class="sch-time">${esc(m.time)}</span>${badge}</div>
                   <span class="status ${st.cls}">${st.label}</span>
                 </div>
                 <div class="sch-name">${esc(def.title)} — ${esc(m.label)}</div>
@@ -1876,14 +2050,16 @@
           const st = STATUS[e.status] || STATUS.belum;
           if (isPanitia) {
             return `
-              <div class="sch-edit" draggable="true" data-lomba="${esc(e.name.toLowerCase())}" ondragstart="onSchedDragStart(event,'event',${e.id},'')" ondragend="onSchedDragEnd(event)">
-                <span class="drag-handle" title="Geser ke hari lain">⋮⋮</span>
+              <div class="sch-edit" draggable="true" data-lomba="${esc(e.name.toLowerCase())}" ondragstart="onSchedDragStart(event,'event',${e.id},'','${d.day}')" ondragend="onSchedDragEnd(event)" ondragover="onRowDragOver(event)" ondragleave="onRowDragLeave(event)" ondrop="onRowDrop(event,'${d.day}','${esc(itemKey)}')">
+                ${orderCtrl}
                 <select onchange="updateEvent(${e.id}, 'day', this.value)">
                   ${DAYS.map(x => `<option value="${x.day}" ${x.day === e.day ? "selected" : ""}>${x.label}, ${x.chip.split(" ")[1]} Des</option>`).join("")}
                 </select>
                 <input type="text" value="${esc(e.time)}" onchange="updateEvent(${e.id}, 'time', this.value)" />
-                <input class="span2" type="text" value="${esc(e.name)}" placeholder="Nama kegiatan" onchange="updateEvent(${e.id}, 'name', this.value)" />
-                <input class="span2" type="text" value="${esc(e.detail)}" placeholder="Keterangan (opsional)" onchange="updateEvent(${e.id}, 'detail', this.value)" />
+                <div class="span2" style="display:flex; flex-direction:column; gap:4px;">
+                  <div style="display:flex; align-items:center; gap:6px;">${badge}<input type="text" value="${esc(e.name)}" placeholder="Nama kegiatan" onchange="updateEvent(${e.id}, 'name', this.value)" /></div>
+                  <input type="text" value="${esc(e.detail)}" placeholder="Keterangan (opsional)" onchange="updateEvent(${e.id}, 'detail', this.value)" />
+                </div>
                 <select onchange="updateEvent(${e.id}, 'status', this.value)">
                   ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === e.status ? "selected" : ""}>${v.label}</option>`).join("")}
                 </select>
@@ -1894,7 +2070,7 @@
           return `
             <div class="sch" data-lomba="${esc(e.name.toLowerCase())}">
               <div class="sch-top">
-                <span class="sch-time">${esc(e.time)}</span>
+                <div class="sch-top-left"><span class="sch-time">${esc(e.time)}</span>${badge}</div>
                 <span class="status ${st.cls}">${st.label}</span>
               </div>
               <div class="sch-name">${esc(e.name)}</div>
@@ -1906,10 +2082,13 @@
         const dropAttrs = isPanitia
           ? `ondragover="onDayDragOver(event)" ondragleave="onDayDragLeave(event)" ondrop="onDayDrop(event,'${d.day}')"`
           : "";
+        const resetOrdBtn = isPanitia && hasCustomOrder
+          ? `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11px;" onclick="resetDayOrder('${d.day}')" title="Kembalikan urutan sesuai jam">🕒 Urutkan Jam</button>`
+          : "";
 
         return `
           <div class="day-group" ${dropAttrs}>
-            <div class="day-head">${d.label}, ${d.date}</div>
+            <div class="day-head"><span>${d.label}, ${d.date}</span>${resetOrdBtn}</div>
             ${rows || '<div class="muted" style="padding:10px 4px;">Belum ada kegiatan.</div>'}
           </div>
         `;
@@ -2224,18 +2403,30 @@
         ? "Mode Panitia: juara olahraga otomatis dari Bagan. Isi nilai per kelas untuk lomba seni/keagamaan/hiburan agar juara terhitung otomatis."
         : "Hasil resmi PORSENI 2026";
 
-      const line = (medal, val) => `
-        <div class="jline"><span class="medal">${medal}</span>${val ? `<strong>${esc(val)}</strong>` : "<em>Belum diumumkan</em>"}</div>
+      const line = (medal, val, sub = "") => `
+        <div class="jline">
+          <span class="medal">${medal}</span>
+          <div class="jline-body">
+            ${val ? `<strong>${esc(val)}</strong>` : "<em>Belum diumumkan</em>"}
+            ${val && sub ? `<div class="jline-sub">${esc(sub)}</div>` : ""}
+          </div>
+        </div>
       `;
 
       document.getElementById("juara-sport").innerHTML = getSports().map(def => {
         const { podium } = computeSport(def.id);
+        const s1 = podium[0] ? getWinnerRegNames(def.title, podium[0]) : "";
+        const s2 = podium[1] ? getWinnerRegNames(def.title, podium[1]) : "";
+        const s3 = podium[2] ? getWinnerRegNames(def.title, podium[2]) : "";
         return `
           <div class="jcard">
-            <h3>${esc(def.title)}</h3>
-            ${line("🥇", podium[0])}
-            ${line("🥈", podium[1])}
-            ${def.type !== "final" ? line("🥉", podium[2]) : ""}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <h3 style="margin-bottom:0;">${esc(def.title)}</h3>
+              <button class="btn btn-outline btn-sm no-print" style="padding:3px 8px; font-size:11px;" onclick="setBaganSport('${esc(def.id)}'); setPage('bagan');">Bagan ›</button>
+            </div>
+            ${line("🥇", podium[0], s1)}
+            ${line("🥈", podium[1], s2)}
+            ${def.type !== "final" ? line("🥉", podium[2], s3) : ""}
           </div>
         `;
       }).join("");
@@ -3194,6 +3385,7 @@
       document.getElementById("reg-nama").value = "";
       document.getElementById("reg-catatan").value = "";
       renderDaftar();
+      renderJuara();
       alert(`Berhasil mendaftarkan ${nama} (${kelas}) pada ${lomba}.`);
     }
 
@@ -3205,6 +3397,7 @@
       appState.registrations = appState.registrations.filter(r => r.id !== id);
       addLog(`Hapus pendaftaran ${rec ? rec.nama + " (" + rec.lomba + ")" : id}`);
       renderDaftar();
+      renderJuara();
     }
 
     function renderDaftar() {
@@ -3276,10 +3469,23 @@
       a.click();
     }
 
+    function getWinnerRegNames(lombaTitle, kelasVal) {
+      if (!kelasVal) return "";
+      const normLomba = String(lombaTitle || "").toLowerCase();
+      const regs = (appState.registrations || []).filter(r => {
+        const rl = String(r.lomba || "").toLowerCase();
+        const sameLomba = rl === normLomba || (normLomba === "tenis meja putra" && rl === "tenis meja");
+        if (!sameLomba) return false;
+        if (String(r.kelas || "").toLowerCase() === String(kelasVal).toLowerCase()) return true;
+        if (kelasVal === "DKV (X+XI)" && (r.kelas === "X DKV" || r.kelas === "XI DKV")) return true;
+        return false;
+      });
+      return regs.map(r => r.catatan ? `${r.nama} (${r.catatan})` : r.nama).join(", ");
+    }
+
     function formatWinnerCell(lombaTitle, rawVal) {
       if (!rawVal) return "-";
       const val = String(rawVal).trim();
-      const normLomba = lombaTitle.toLowerCase();
 
       // Cek apakah format non-olahraga "Nama (Kelas) — Nilai"
       const m = val.match(/^(.+?)\s*\(([^)]+)\)(?:\s*[—-]\s*(.+))?$/);
@@ -3291,16 +3497,8 @@
       }
 
       // Format olahraga: val adalah nama kelas (mis. "XI TSM", "Kelas X", "DKV (X+XI)")
-      const regs = appState.registrations.filter(r => {
-        const rl = r.lomba.toLowerCase();
-        const sameLomba = rl === normLomba || (normLomba === "tenis meja putra" && rl === "tenis meja");
-        if (!sameLomba) return false;
-        if (r.kelas.toLowerCase() === val.toLowerCase()) return true;
-        if (val === "DKV (X+XI)" && (r.kelas === "X DKV" || r.kelas === "XI DKV")) return true;
-        return false;
-      });
-      if (regs.length) {
-        const names = regs.map(r => r.catatan ? `${r.nama} (${r.catatan})` : r.nama).join(", ");
+      const names = getWinnerRegNames(lombaTitle, val);
+      if (names) {
         return `<strong>${esc(val)}</strong><br style="mso-data-placement:same-cell;">${esc(names)}`;
       }
       return `<strong>${esc(val)}</strong>`;
